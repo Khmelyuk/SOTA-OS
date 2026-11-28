@@ -1,6 +1,6 @@
 # SQLite upgrade matrix and release acceptance
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 The currently verified entry points are the four frozen profiles below. They are
 identified by source commit and fixture, not by a release number. As of this review,
@@ -79,8 +79,9 @@ git status --short
 ./gradlew :persistence:check :test:migrationAcceptance :test:detekt --continue --console=plain
 ```
 
-The focused task runs all 49 tests in `sotaos.test.migration` using classpath fixtures
-and temporary SQLite files. It needs no Git history, Node, running node or production
+The focused task runs all 51 tests in `sotaos.test.migration` using classpath fixtures
+and temporary SQLite files. Two recovery cases launch a bounded disposable JVM with
+the same tested classes and SQLite driver. The suite needs no Git history, Node, running node or production
 database. Its independent HTML report is
 `test/build/reports/tests/migrationAcceptance/index.html`; XML results are under
 `test/build/test-results/migrationAcceptance/`. Confirm zero failures/errors/skips
@@ -93,6 +94,9 @@ runtime-signed/runtime-P10 × DELETE/WAL. They verify a consistent snapshot and 
 restored history, current signature admission and idempotent P10 continuation. These
 are recovery of the same synthetic logical node, not authorization to clone trust
 receipts into a new node or certification of live-writer backups.
+Two additional `CrashedWalRecoveryTest` cases halt a child JVM after committed P10
+export/completion, demonstrate loss from copying only the main file, and restore all
+committed WAL state through SQLite before verifying history and idempotent continuation.
 
 The same tests remain in ordinary `./gradlew build` and GitHub CI. The focused task
 does not replace the full build, other compatibility tests, CLI smoke or rehearsals
@@ -109,7 +113,7 @@ expiry when selecting a release. Local collection alone does not prove a fresh b
 | Versioned `.sqm` migration chain | Frozen `1.db`, checksum protection, real SQLDelight verification and isolated numbered-migration canary implemented. Transactional dispatcher and 33 exception/process-recovery tests implemented under ADR-031. Next: a real domain-motivated schema change and declared release upgrade paths |
 | Unknown version or non-SOTA layout | Markers other than `0`/`1`, missing core tables and an empty versioned catalog now fail before schema writes; byte preservation tested. This is not full validation of arbitrary malformed databases that contain the required table names |
 | Current database → older binary (downgrade) | Unverified. Additive retry is not a downgrade contract. Recovery planning must use a stopped-node backup and matching binary/configuration; restored state needs separate acceptance |
-| Abrupt process death, disk exhaustion, every intermediate statement | ADR-031 tests child-JVM halt at seven numbered-upgrade boundaries and after commit in DELETE/WAL modes. Disk exhaustion, power loss, corruption and every-statement coverage remain unverified |
+| Abrupt process death, disk exhaustion, every intermediate statement | ADR-031 tests child-JVM halt at seven numbered-upgrade boundaries and after commit in DELETE/WAL modes. Two P10 recovery cases additionally restore committed uncheckpointed WAL after process halt. Disk exhaustion, power loss, corruption and every-statement coverage remain unverified |
 | Additional historical states or production-scale data | Open: capture immutable profiles and exercise their semantics, size and recovery constraints independently |
 
 The canonical version-one inventory now reconciles the exact generated/runtime delta

@@ -72,33 +72,33 @@ class StoppedNodeRecoveryTest : FunSpec({
     }
 })
 
-private fun Connection.recoveryCatalog() = query(
+internal fun Connection.recoveryCatalog() = query(
     "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name"
 )
 
-private fun Connection.assertRecoveryIntegrity() {
+internal fun Connection.assertRecoveryIntegrity() {
     query("PRAGMA integrity_check") shouldBe listOf(listOf("ok"))
     query("PRAGMA foreign_key_check") shouldBe emptyList()
     query("PRAGMA user_version") shouldBe listOf(listOf("1"))
 }
 
-private fun Path.recoveryDigest() = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(this))
+internal fun Path.recoveryDigest() = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(this))
     .joinToString("") { "%02x".format(it) }
 
-private fun <T> Path.recoverySql(block: (Connection) -> T): T =
+internal fun <T> Path.recoverySql(block: (Connection) -> T): T =
     DriverManager.getConnection("jdbc:sqlite:$this").use { connection ->
         connection.createStatement().use { it.execute("PRAGMA foreign_keys = ON") }
         block(connection)
     }
 
-private fun Path.withRecoveryStore(block: (SqlDelightStore) -> Unit) {
+internal fun Path.withRecoveryStore(block: (SqlDelightStore) -> Unit) {
     JdbcSqliteDriver("jdbc:sqlite:$this").use { driver ->
         driver.execute(null, "PRAGMA foreign_keys = ON", 0)
         SqlDelightStore(driver).use(block)
     }
 }
 
-private fun verifyRecoveredSignatures(store: SqlDelightStore) {
+internal fun verifyRecoveredSignatures(store: SqlDelightStore) {
     val codec = JsonSyncRecordCodec()
     val records = SqlDelightSyncRepository(store.database, codec).records()
     records.isNotEmpty() shouldBe true

@@ -23,6 +23,10 @@ tasks.processTestResources {
 }
 
 // The same frozen-profile tests also run in the ordinary test task.
+tasks.withType<Test>().configureEach {
+    doFirst { systemProperty("sota.recovery.testClasspath", classpath.asPath) }
+}
+
 tasks.register<Test>("migrationAcceptance") {
     group = "verification"
     description = "Verify pinned historical upgrades, preservation, opening failures and retry"

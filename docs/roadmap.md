@@ -1,8 +1,8 @@
 # Development roadmap — updated 2026-11-29
 
-Published baseline before this increment: GitHub `main` at `c652d7e`
-(offline CI evidence verification), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46185467746). The earlier integration
+Published baseline before this increment: GitHub `main` at `d07a6b9`
+(external manifest digest pins for retained evidence), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46195580495). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -75,6 +75,10 @@ tracks the integrated implementation and subsequent bounded increments.
   history and pending P10 continuation under DELETE/WAL. Exact backup/restore rows,
   catalog, receipts, signature checks and retained obligations supplement the
   historical upgrade tests; this does not certify live backup or remote freshness.
+- Two additional [crashed-WAL recovery cases](node-backup-recovery.md#recovery-after-a-process-crash):
+  a halted child JVM leaves committed P10 export/completion in WAL; SQLite snapshots
+  preserve those changes, original signed history and idempotent continuation. A raw
+  main-file-only copy demonstrably loses the new commits. No power-loss or live-backup claim.
 - Two frozen historical declared-schema profiles with synthetic governance/memory/
   credential rows, exact preservation checks, current service behavior, schema
   contracts and failed-opening retry coverage ([migration acceptance](persistence-migrations.md)).
@@ -85,7 +89,7 @@ tracks the integrated implementation and subsequent bounded increments.
   typed terms, retained/fulfilled obligations, pending unsigned exit and unrelated
   Core; seven migration, resumption and rollback/retry tests.
 - An explicit [upgrade matrix](release-upgrade-matrix.md) for four commit/profile
-  sources, with preservation/failure/retry/restore criteria and the focused 49-test
+  sources, with preservation/failure/retry/restore criteria and the focused 51-test
   `:test:migrationAcceptance` task. Twelve cases verify recovery after completed
   Decision DDL, credential-baseline statements and before the version marker.
 - Persisted SQLite baseline `1` and shared fresh/legacy store opening under ADR-030.
@@ -134,7 +138,7 @@ ADR-010 number is not reused: upstream ADR-010 already defines the P10 contract.
 | 2 — in progress | Remaining command authorization and source conformance | Command audit, persisted P08 admission, authenticated delegated Core invitation/acceptance, active persisted P05 Missions, ordinary P07 source/state checks, P05 mode propagation, local P07 lifecycle audit, explicit Knowledge revision and Decision/Mission snapshot binding implemented under ADR-020/021/022/023/024/025/026/027. Remaining: initial collective mandate/root eligibility, broader representation, P05 participation/numeric revision/mode-change governance and P07 validation mandates/general branch-conflict governance |
 | 3 — in progress | P09 operational lifecycle | Certificate diagnostics, bundle comparison, independent candidate passwords, rollback and overlapping-trust rollout rehearsals implemented under ADR-028/029. Public deployment, governed renewal/configuration changes and automated historical attestations remain open and require their respective policies |
 | 4 | Extended P10 relations and settlement | Multiparty consent and additional settlement rules from source requirements, retained obligations, failure/restart coverage, and explicit collective scope |
-| 5 — in progress | Broader persistence and release acceptance | Four historical profiles, 49 migration/schema/restore tests, canonical catalog and frozen SQLDelight verifier baseline implemented. Numbered dispatcher and 33 transaction/crash-recovery tests are implemented. CI evidence bundles bind commits to distributions, reports and Genesis review-input hashes. Next: approve a domain change before certifying its numbered migration with populated profiles and named release identities. Named release support, further historical states, conformance tests and public API/GUI scope remain open |
+| 5 — in progress | Broader persistence and release acceptance | Four historical profiles, 51 migration/schema/restore tests including two crashed-WAL P10 cases, canonical catalog and frozen SQLDelight verifier baseline implemented. Numbered dispatcher and 33 transaction/crash-recovery tests are implemented. CI evidence bundles bind commits to distributions, reports and Genesis review-input hashes. Next: approve a domain change before certifying its numbered migration with populated profiles and named release identities. Named release support, further historical states, conformance tests and public API/GUI scope remain open |
 
 P07 now uses the existing P05/P10 signed-runtime pattern. Research remains
 separate from canonical P06/P09 history. Receiving a fact does not validate

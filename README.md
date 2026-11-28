@@ -14,7 +14,7 @@ The [TLS rollback rehearsal](docs/p09-tls-rollback.md), `./scripts/p09-tls-rollb
 checks failed replacement, unchanged journals and recovery using the previous TLS bundle.
 The [TLS rollout rehearsal](docs/p09-tls-rollout.md), `./scripts/p09-tls-rollout.sh`,
 checks staged replacement under overlapping trust and rejection of retired certificates.
-Run `./gradlew :persistence:check :test:migrationAcceptance :test:detekt` for the 49-test historical
+Run `./gradlew :persistence:check :test:migrationAcceptance :test:detekt` for the 51-test historical
 SQLite [upgrade matrix](docs/release-upgrade-matrix.md), including interrupted opening and retry.
 SQLite opening now checks the persisted schema version before schema changes and
 records baseline `1` only after successful initialization ([ADR-030](docs/adr/ADR-030-sqlite-schema-baseline.md)).
@@ -38,6 +38,9 @@ the Constitution is unchanged, schema 1 remains operational, and no authority is
 created by migration. Existing-Core formalization is distinct from new founding.
 Independent [stopped-node recovery](docs/node-backup-recovery.md) adds four executable
 DELETE/WAL restore cases covering signed P09 history and P10 continuation.
+Two further [crashed-WAL cases](docs/node-backup-recovery.md#recovery-after-a-process-crash)
+halt a separate JVM after committed P10 export/completion and recover the uncheckpointed
+changes through SQLite. They demonstrate why a main-file-only copy loses those commits.
 Authenticated `exit status --handle HANDLE --core CORE_ID --db PATH` now reports
 your local P10 progress, current membership and stored archive digest without
 advancing exit or loading a signing key. See [P10 recovery/status](docs/p10-exit.md#inspect-local-progress-after-interruption).
@@ -187,6 +190,10 @@ checks the selected commit/CI identity, exact file inventory, hashes and passing
 totals. An optional `--manifest-sha256` compares the bundle with a separately trusted
 digest printed in the CI collection log. CI runs verification before artifact upload;
 26 Node tests cover collection, verification and rejection of fully rehashed replacement bundles.
+Crashed-WAL recovery verification on 2026-11-29: full JDK 21 build passed **482 tests**
+and all **51 focused migration/recovery cases**, without failures/errors/skips.
+Detekt, module layering and schema checks passed. Two new child-JVM cases preserve
+committed P10 state through SQLite recovery; production remains schema 1.
 Archive file verification on 2026-11-28: full JDK 21 build passed **480 tests**
 and all **49 focused migration/recovery cases**, without failures/errors/skips.
 Detekt and signed P10 CLI smoke passed, including valid/tampered files and

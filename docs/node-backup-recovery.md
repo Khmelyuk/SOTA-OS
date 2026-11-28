@@ -1,6 +1,6 @@
 # Stopped-node backup and P10 recovery — schema 1
 
-Updated: 2026-11-28. This procedure applies to restoration of the **same logical node**
+Updated: 2026-11-29. This procedure applies to restoration of the **same logical node**
 from a consistent recovery point. It does not authorize cloning a node's identity or
 moving local verification receipts into a different trust domain. Production remains
 schema 1; [Genesis recovery](core-genesis-mandate-recovery.md) is a separate proposal.
@@ -25,6 +25,38 @@ schema 1; [Genesis recovery](core-genesis-mandate-recovery.md) is a separate pro
    under its existing access controls. A database-only backup does not restore TLS keys,
    signing capability, environment secrets or external data. Never put those materials
    in Git, test fixtures or the public CI evidence bundle.
+
+## Recovery after a process crash
+
+A stopped process may have committed data in its `-wal` sidecar that is absent from
+the main `.db` file. Preserve the original database and associated sidecars together
+before recovery and keep all writers stopped. Do not discard the WAL or treat an
+otherwise readable main-file-only copy as the latest recovery point. Let SQLite open
+the complete database state and create the consistent snapshot described above;
+opening may checkpoint/reorganize the source files, so preserve originals separately
+when their exact bytes are needed for diagnosis. This procedure remains offline and
+requires operator fencing; it does not add an online backup command.
+
+`CrashedWalRecoveryTest` adds two cases using the populated historical P10 profile.
+A separate JVM with automatic checkpointing disabled commits real unsigned P10
+stages through the current runtime, then calls `Runtime.halt` at EXPORT_READY or
+COMPLETED without closing SQLite. The test requires a nonempty WAL and proves that
+a separately opened main-file-only copy still has the older rows. SQLite opening of
+the complete source followed by `VACUUM INTO` retains the committed rows and guards.
+The resulting snapshot is restored to an isolated path, checked for integrity/FKs/
+schema version, and reopened repeatedly without changes.
+
+Prior Events, transitions, archive bytes, signed journal records and exact receipts
+remain preserved. The old signed records still verify; the pending unsigned exit
+creates no signed sync facts. Its archive can be copied and verified after recovery,
+retained obligations and unrelated Core state remain intact, and termination is
+idempotent. A committed COMPLETED exit stays completed; EXPORT_READY retains active
+membership until explicit termination. The backup digest and original source's
+logical rows remain unchanged by work on the restored database.
+
+This tests process termination after successful commits on disposable local storage.
+It does not simulate power loss, torn WAL writes, storage exhaustion, a damaged WAL,
+live writers, or reconstruction of remote revocations absent from the snapshot.
 
 ## Restore and resume
 
@@ -55,6 +87,7 @@ schema 1; [Genesis recovery](core-genesis-mandate-recovery.md) is a separate pro
 
 ```bash
 ./gradlew :test:test --tests sotaos.test.migration.StoppedNodeRecoveryTest :test:detekt
+./gradlew :test:test --tests sotaos.test.migration.CrashedWalRecoveryTest :test:detekt
 ./gradlew :test:migrationAcceptance
 ```
 
@@ -70,8 +103,9 @@ idempotently, keeps its earlier archive and retained obligations, and leaves an
 unrelated Core unaffected. The backup and source rows remain unchanged.
 
 All data and keys used by the fixtures are synthetic. This rehearsal adds restore
-coverage to the existing historical migration tests; it does not test live-writer
-backup, uncheckpointed active WAL capture, arbitrary corruption, power loss or
+coverage to the existing historical migration tests. Together with the two crashed-WAL
+cases there are six recovery cases within the 51-test focused suite. They do not test live-writer
+backup, arbitrary corruption, power loss or
 discovery of a remote revocation absent from the snapshot. Existing TLS rollback/
 rollout and two-node rehearsals cover different operational boundaries. Multiparty
 consent and additional P10 settlement policies remain planned, independently of ADR-032.
