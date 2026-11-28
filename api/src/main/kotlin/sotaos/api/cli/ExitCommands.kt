@@ -8,11 +8,12 @@ import java.nio.file.Path
 
 internal fun runExitCommand(arguments: Arguments) {
     when (arguments.subcommand) {
+        "obligations" -> runExitObligations(arguments)
         "verify" -> runExitVerify(arguments)
         "archive" -> runExitArchive(arguments)
         "status" -> runExitStatus(arguments)
         "leave" -> runExitLeave(arguments)
-        else -> error("Use exit leave, exit status, exit archive or exit verify; see help.")
+        else -> error("Use exit leave, exit status, exit obligations, exit archive or exit verify; see help.")
     }
 }
 

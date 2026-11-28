@@ -63,6 +63,42 @@ rows, and denial of another login's access to the first Person's exit metadata.
 This adds a query to the existing schema; no DDL, migration, new authority or Genesis
 policy is introduced. ADR-032 remains Proposed and production remains schema 1.
 
+## Inspect current obligations
+
+```bash
+./gradlew :api:run --args='exit obligations --handle HANDLE --core CORE_ID --db /path/sota-os.db'
+```
+
+After fresh local authentication, this lists only the session Person's obligations
+in the selected Core, sorted by obligation ID. It works before an exit request,
+during exit and after membership ends, without a signing key. Current
+`P10/obligations` rights are checked with `core:CORE_ID` scope in the read transaction.
+No other Person can be selected; `--person`, `--id`, signing, mutation and output
+options are rejected. `--unit` and `--provider` retain the normal authentication
+behavior. An explicit existing nonempty database is required.
+
+Each entry shows ID, description, OPEN/RETAINED/FULFILLED state and any stored
+retention declaration or fulfillment reference. Text fields use JSON string quoting
+so embedded newlines/quotes remain distinguishable from the output structure. The
+list comes from current local inventory, not the archived snapshot. Later independent
+governed fulfillment can therefore appear as FULFILLED while the immutable archive
+still records the earlier RETAINED state. Reading does not settle, fulfill, create
+or import obligations, regenerate an archive or advance P10. Existing independent
+fulfillment authority rules remain unchanged; this adds no multiparty settlement policy.
+
+An empty list means this local inventory contains no entries for that Person/Core;
+it does not prove absence of responsibilities elsewhere or fresh remote agreement.
+The query does not expose shared relationship terms or another participant's inventory.
+Normal authentication/store-opening behavior still applies; stop `sync run` before
+using the same database through standalone CLI commands.
+
+`ExitObligationsTest` checks sorting, no-history reads, current governed fulfillment
+after completion/restart with an unchanged archive, Person/Core isolation, scoped
+policy denial, non-Person rejection and retired-key signed history. Reads preserve
+database bytes. `ExitObligationsCommandTest` covers arguments and all three displayed
+states; real signed CLI smoke covers fresh authentication, OPEN/RETAINED states,
+other-Core isolation, another login and unchanged P10 tables without signing secrets.
+
 ## Recover an existing archive file
 
 Use the exact exit ID shown by `exit status`:

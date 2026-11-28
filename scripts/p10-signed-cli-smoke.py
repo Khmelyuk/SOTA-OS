@@ -96,6 +96,8 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
             db.execute('insert into core values (?,?,?,?)', (core, core, '2026-09-26T00:00:00Z', 'ACTIVE'))
             db.execute('insert into membership values (?,?,?,?,?,?,?,?)',
                        ('membership-'+core, person, 'CORE', core, None, '2026-09-26T00:00:00Z', None, 'ACTIVE'))
+            db.execute('insert into exit_obligation(obligation_id,person_id,core_id,description,state) '
+                       'values (?,?,?,?,?)', ('obligation-'+core, person, core, 'responsibility-'+core, 'OPEN'))
         db.commit()
         destination = folder/'archive.json'
         local = java + ['exit', 'leave', '--handle', 'smoke', '--core', 'chosen',
@@ -109,6 +111,15 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         initial = terminal(inspect, auth, True, read_environment)
         assert 'Активне членство: так' in initial and 'Записів про власний вихід' in initial
         assert p10_state(db) == before
+        obligations = java + ['exit', 'obligations', '--handle', 'smoke', '--core', 'chosen', '--db', str(database)]
+        duties = terminal(obligations, auth, True, read_environment)
+        assert 'Obligation: "obligation-chosen"; state: OPEN' in duties
+        assert 'responsibility-chosen' in duties and 'responsibility-other' not in duties
+        assert p10_state(db) == before
+        denied = terminal(obligations, [('Локальна парольна фраза: ', 'wrong-fixture-passphrase')],
+                          False, read_environment)
+        assert 'responsibility-chosen' not in denied and p10_state(db) == before
+        terminal(obligations + ['--person', person], [], False, read_environment)
         denied = terminal(inspect, [('Локальна парольна фраза: ', 'wrong-fixture-passphrase')],
                           False, read_environment)
         assert 'Активне членство:' not in denied
@@ -221,6 +232,14 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         completed = terminal(inspect, auth, True, read_environment)
         assert f'Exit: {exit_id}; stage: COMPLETED' in completed and archive_hash in completed
         assert 'Активне членство: ні' in completed and p10_state(db) == before
+        duties = terminal(obligations, auth, True, read_environment)
+        assert 'Obligation: "obligation-chosen"; state: RETAINED' in duties
+        assert 'responsibility-other' not in duties and p10_state(db) == before
+        other_duties = obligations.copy()
+        other_duties[other_duties.index('--core') + 1] = 'other'
+        other_output = terminal(other_duties, auth, True, read_environment)
+        assert 'Obligation: "obligation-other"; state: OPEN' in other_output
+        assert 'responsibility-chosen' not in other_output and p10_state(db) == before
         completed_copy = archive_command.copy()
         completed_copy[completed_copy.index('--out') + 1] = str(folder/'completed-copy.json')
         terminal(completed_copy, auth, True, read_environment)
@@ -248,4 +267,10 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         denied = terminal(foreign_verify, auth, False, read_environment)
         assert archive_hash not in denied and archive_json not in denied
         assert recovered.read_bytes() == data and p10_state(db) == before
-print('Signed P10 CLI smoke passed: six signatures, isolated status, archive recovery and file verification without exit changes.')
+        foreign_duties = obligations.copy()
+        foreign_duties[foreign_duties.index('--handle') + 1] = 'observer'
+        hidden_duties = terminal(foreign_duties, auth, True, read_environment)
+        assert 'Записів про власні зобов’язання' in hidden_duties
+        assert 'responsibility-chosen' not in hidden_duties and 'obligation-chosen' not in hidden_duties
+        assert p10_state(db) == before
+print('Signed P10 CLI smoke passed: six signatures, isolated status/obligations, archive recovery and file verification.')

@@ -23,10 +23,15 @@ class P10Runtime(
     val service = ExitService(exits, scope, clock, ids, rights)
     private val inspection = ExitStatusService(exits, scope, rights)
     private val archives = ExitArchiveService(exits, rights)
+    private val responsibilities = ExitObligationsService(exits,
+        SqlDelightExitInventoryRepository(store.database), rights)
     val governance = ExitGovernanceService(exits, SqlDelightExitInventoryRepository(store.database),
         SqlDelightRepositories(store.database).authorities, clock, rights)
 
     fun status(invocation: ProtocolInvocation, core: CoreId): ExitStatus = inspection.status(invocation, core)
+
+    fun obligations(invocation: ProtocolInvocation, core: CoreId): List<ExitObligation> =
+        responsibilities.obligations(invocation, core)
 
     /** Re-delivery is separate from exit advancement, even for an unfinished signed exit. */
     fun copyArchive(invocation: ProtocolInvocation, core: CoreId, exitId: String, destination: Path): ExitDocument {

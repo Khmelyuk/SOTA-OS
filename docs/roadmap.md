@@ -1,8 +1,8 @@
 # Development roadmap — updated 2026-11-29
 
-Published baseline before this increment: GitHub `main` at `d07a6b9`
-(external manifest digest pins for retained evidence), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46195580495). The earlier integration
+Published baseline before this increment: GitHub `main` at `1730586`
+(P10 recovery from committed WAL after process crashes), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46197315356). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -29,6 +29,9 @@ tracks the integrated implementation and subsequent bounded increments.
 - Authenticated [P10 archive file verification](p10-exit.md#verify-an-existing-archive-file):
   compare an existing regular file with the owned frozen snapshot using byte length
   and SHA-256, without file repair, lifecycle changes or a signing requirement.
+- Authenticated [current P10 obligations](p10-exit.md#inspect-current-obligations):
+  own Core-scoped OPEN/RETAINED/FULFILLED inventory, including later governed
+  fulfillment after exit, without changing the immutable archive or settlement policy.
 - Ed25519 signing, governed peer/key admission, exact historical evidence,
   bounded HTTPS hosting, background retry/shutdown, metrics and staged material
   rotation (ADR-003a/011/012/015/016/017).

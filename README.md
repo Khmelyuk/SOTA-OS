@@ -51,6 +51,9 @@ or requiring a signing key. See [archive recovery](docs/p10-exit.md#recover-an-e
 `exit verify --handle HANDLE --core CORE_ID --id EXIT_ID --file PATH --db PATH`
 checks an existing file against your frozen archive without changing the file or P10.
 See [archive file verification](docs/p10-exit.md#verify-an-existing-archive-file).
+`exit obligations --handle HANDLE --core CORE_ID --db PATH` reports your current
+local obligations, including after exit and later governed fulfillment. It leaves the
+frozen archive and lifecycle unchanged. See [current responsibilities](docs/p10-exit.md#inspect-current-obligations).
 
 ## Status: Phase 3 — signed Core Loop, P09 node, P10 exit and Research CLI
 
@@ -68,7 +71,7 @@ What exists and is source-complete:
   value-object/JSON-column conversion. The persistence module compiles
   against the generated SQLDelight API.
 - `api/` — executable local CLI composition root with `help`, `init`,
-  `demo`, authentication, consent, and authenticated `exit leave` / `exit status` / `exit archive` / `exit verify` commands. `demo` persists one
+  `demo`, authentication, consent, and authenticated `exit leave` / `exit status` / `exit obligations` / `exit archive` / `exit verify` commands. `demo` persists one
   authorized Core Loop to a local SQLite database. Commands, terminal
   input, database lifetime, and the demo are kept in separate files.
 - `security/` — a protocol-neutral RightsConstraint request and checks wired
@@ -190,6 +193,10 @@ checks the selected commit/CI identity, exact file inventory, hashes and passing
 totals. An optional `--manifest-sha256` compares the bundle with a separately trusted
 digest printed in the CI collection log. CI runs verification before artifact upload;
 26 Node tests cover collection, verification and rejection of fully rehashed replacement bundles.
+Current-obligations verification on 2026-11-29: full JDK 21 build passed **489 tests**
+and all **51 focused migration/recovery cases**, without failures/errors/skips.
+Detekt and signed P10 CLI smoke passed, including own obligations before/after exit,
+authentication and Person/Core isolation with unchanged P10 rows. Schema 1 is unchanged.
 Crashed-WAL recovery verification on 2026-11-29: full JDK 21 build passed **482 tests**
 and all **51 focused migration/recovery cases**, without failures/errors/skips.
 Detekt, module layering and schema checks passed. Two new child-JVM cases preserve
