@@ -123,6 +123,7 @@ export function collectEvidence(root, env = process.env) {
   if (!fs.existsSync(parent)) fs.mkdirSync(parent);
   regularPath(root, 'build', true);
   const output = path.join(parent, 'release-evidence');
+  const json = JSON.stringify(manifest, null, 2) + '\n';
   fs.mkdirSync(output); // Never overwrite an earlier bundle, including a symlink.
   try {
     for (const { entry, bytes } of files) {
@@ -130,7 +131,6 @@ export function collectEvidence(root, env = process.env) {
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.writeFileSync(destination, bytes, { flag: 'wx' });
     }
-    const json = JSON.stringify(manifest, null, 2) + '\n';
     fs.writeFileSync(path.join(output, 'manifest.json'), json, { flag: 'wx' });
     const sums = files.map(({ entry }) => `${entry.sha256}  ${entry.path}`);
     sums.push(`${sha256(json)}  manifest.json`);
@@ -139,11 +139,12 @@ export function collectEvidence(root, env = process.env) {
     fs.rmSync(output, { recursive: true, force: true });
     throw error;
   }
-  return { output, manifest };
+  return { output, manifest, manifestSha256: sha256(json) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 2) throw new Error('Usage: node scripts/release-evidence.mjs');
-  const { output, manifest } = collectEvidence(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  const { output, manifest, manifestSha256 } = collectEvidence(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   console.log(`Collected ${manifest.totals.tests} tests and ${manifest.files.length} files: ${output}`);
+  console.log(`Manifest SHA-256: ${manifestSha256}`);
 }

@@ -1,6 +1,6 @@
 # Build identity and retained release evidence
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 CI now retains a `release-evidence-<full commit SHA>-<run attempt>` artifact after
 its build, lint, tests, four CLI smoke checks and two-node rehearsal all succeed.
@@ -63,6 +63,30 @@ the bundle. Keep the two repository scripts together because it imports the exis
 Gradle report parser. It reads files without modifying them and does not extract ZIP/TAR
 contents, install the distribution or run bundled code.
 
+For a retained package, supply an independently retained manifest SHA-256 as well:
+
+```bash
+node scripts/verify-release-evidence.mjs /path/to/extracted/release-evidence \
+  --commit FULL_COMMIT_SHA --repository Khmelyuk/SOTA-OS --run RUN_ID --attempt ATTEMPT \
+  --manifest-sha256 TRUSTED_MANIFEST_SHA256
+```
+
+The collector prints `Manifest SHA-256: ...` in the **Collect release evidence** CI
+step. Take that exact 64-character lowercase hexadecimal value from the trusted run's
+log and retain it separately with the repository, commit, run ID and attempt. Verify
+the final successful run conclusion and artifact upload before treating that reference
+as CI evidence. This is the digest of raw `manifest.json` bytes, including its final
+newline; it is different from GitHub's digest of the uploaded artifact ZIP.
+
+The verifier compares this external pin before parsing the manifest or reading payload
+bytes, then performs all normal identity, inventory, report and file checks. A mismatch
+or malformed pin fails without modifying the bundle. Even a whitespace-only manifest
+change fails. The CLI reports the observed digest and whether an external pin matched
+or was not supplied. The option also works with local bundles; that does not turn them
+into CI evidence. Do not derive the expected pin from the package being checked and
+call it independent authentication. Without a pin the existing consistency-only mode
+remains available. No bundle-format or runtime-schema change is required.
+
 Verification checks format version 1, the requested commit and optional exact CI
 identity, the complete file inventory, one matching CLI ZIP/TAR pair, required module
 reports, byte lengths and SHA-256, report counts and recomputed aggregate totals.
@@ -77,15 +101,20 @@ source bytes are not included in the bundle and are **not reverified**. The veri
 does not claim that the listed provenance set is sufficient for a release. Likewise,
 internal consistency and an expected commit do not authenticate a self-contained
 manifest: an attacker who replaces files and all hashes can construct a consistent
-bundle. Obtain it through a trusted artifact channel and separately confirm the run's
+bundle. An independently trusted manifest pin binds that reference to the manifest's
+file digests and detects such replacement. It cannot establish who supplied the pin,
+make an untrusted CI run trustworthy or prove test execution by itself. Obtain the
+pin or bundle through a trusted channel and separately confirm the run's
 final successful conclusion. Local `ci: null` evidence cannot satisfy CI expectations.
 Use a trusted parent directory and stable extracted files; concurrent host-level path
 replacement is outside this check. Access timestamps may change under filesystem policy.
 
-Twelve verifier tests cover detached CLI use, commit/run identity and local/CI separation,
+Fifteen verifier tests cover detached CLI use, commit/run identity and local/CI separation,
 file damage/inventory, unsafe and duplicate paths, file/directory/root symlinks,
 malformed metadata, checksum-index changes, rehashed failed reports, count mismatches,
-required modules/distribution pairs, provenance and strict arguments. Run all 23 tests:
+required modules/distribution pairs, provenance and strict arguments. Pin tests cover
+CI/local CLI use, full bundle replacement with recomputed hashes, malformed pins,
+changed raw manifest bytes and continued payload checks. Run all 26 tests:
 
 ```bash
 node --test scripts/release-evidence.test.mjs scripts/verify-release-evidence.test.mjs

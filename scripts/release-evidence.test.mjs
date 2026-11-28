@@ -31,7 +31,8 @@ function fixture(block) {
 }
 
 test('bundle binds exact commit, artifacts, reports and provenance without copying database inputs', () => fixture(root => {
-  const { output, manifest } = collectEvidence(root, {});
+  const { output, manifest, manifestSha256 } = collectEvidence(root, {});
+  assert.equal(manifestSha256, crypto.createHash('sha256').update(fs.readFileSync(path.join(output, 'manifest.json'))).digest('hex'));
   assert.equal(manifest.source.commit, git(root, 'rev-parse', 'HEAD'));
   assert.equal(manifest.source.tree, git(root, 'rev-parse', 'HEAD^{tree}'));
   assert.equal(manifest.ci, null);

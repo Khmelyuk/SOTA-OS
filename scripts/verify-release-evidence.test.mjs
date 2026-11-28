@@ -44,7 +44,8 @@ test('matching detached bundle verifies without a checkout, mutation or referenc
   Object.assign(m.files[0], { bytes: large.length, sha256: digest(large) });
   save(root, m);
   const before = fs.readFileSync(path.join(root, 'manifest.json'));
-  assert.deepEqual(verify(root), { source: m.source, ci, totals: m.totals, files: 6 });
+  assert.deepEqual(verify(root), { source: m.source, ci, totals: m.totals, files: 6,
+    manifestSha256: digest(before), manifestPinned: false });
   assert.deepEqual(fs.readFileSync(path.join(root, 'manifest.json')), before);
   assert.equal(fs.existsSync(path.join(root, 'reference.txt')), false);
   const output = execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), root,
@@ -52,6 +53,7 @@ test('matching detached bundle verifies without a checkout, mutation or referenc
   { cwd: os.tmpdir(), encoding: 'utf8' });
   assert.match(output, /4 tests; 6 files/);
   assert.match(output, /final successful CI conclusion separately/);
+  assert.match(output, /external pin: not supplied/);
 }));
 
 test('wrong commit, repository, run or attempt fails; local evidence cannot satisfy a CI expectation', () => fixture((root, m) => {
@@ -145,3 +147,58 @@ test('CLI requires full commit and rejects incomplete CI expectations and unknow
     ['bundle', '--commit', commit, '--commit', commit], ['bundle', '--commit', commit, '--attempt']])
     assert.throws(() => parseVerificationArgs(args));
 });
+
+test('an externally pinned manifest works through the detached CLI for CI and local bundles', () => fixture((root, m) => {
+  for (const local of [false, true]) {
+    if (local) { m.ci = null; save(root, m); }
+    const pin = digest(fs.readFileSync(path.join(root, 'manifest.json')));
+    const expected = { commit, manifestSha256: pin, ...(local ? {} : { ci }) };
+    const result = verifyEvidence(root, expected);
+    assert.equal(result.manifestPinned, true);
+    assert.equal(result.manifestSha256, pin);
+    const args = [root, '--commit', commit, '--manifest-sha256', pin,
+      ...(local ? [] : ['--repository', ci.repository, '--run', ci.runId, '--attempt', ci.attempt])];
+    assert.deepEqual(parseVerificationArgs(args), { root, expected: local ? expected : {
+      commit, manifestSha256: pin, ci: { repository: ci.repository, runId: ci.runId, attempt: ci.attempt },
+    } });
+    const output = execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), ...args],
+      { cwd: os.tmpdir(), encoding: 'utf8' });
+    assert.match(output, /external pin: matched/);
+    assert.ok(output.includes(pin));
+    assert.throws(() => verifyEvidence(root, { ...expected, commit: 'c'.repeat(40) }), /Source identity/);
+  }
+}));
+
+test('a trusted pin rejects complete replacement even when all internal hashes and identities agree', () => fixture((root, m) => {
+  const pin = digest(fs.readFileSync(path.join(root, 'manifest.json')));
+  const replacement = Buffer.from('replacement distribution');
+  fs.writeFileSync(path.join(root, m.files[0].path), replacement);
+  assert.throws(() => verifyEvidence(root, { commit, ci, manifestSha256: pin }), /File size mismatch/);
+  Object.assign(m.files[0], { bytes: replacement.length, sha256: digest(replacement) });
+  save(root, m);
+  // A commit and internal checksums alone cannot authenticate a replaced bundle.
+  assert.equal(verify(root).manifestPinned, false);
+  const before = fs.readFileSync(path.join(root, 'manifest.json'));
+  assert.throws(() => verifyEvidence(root, { commit, ci, manifestSha256: pin }), /Trusted manifest digest mismatch/);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'manifest.json')), before);
+  assert.deepEqual(fs.readFileSync(path.join(root, m.files[0].path)), replacement);
+  assert.throws(() => execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), root,
+    '--commit', commit, '--manifest-sha256', pin], { stdio: 'pipe' }), error => error.status !== 0 &&
+    error.stderr.toString().includes('Trusted manifest digest mismatch'));
+}));
+
+test('pins are strict and checked before parsing a changed manifest or reading payload bytes', () => fixture(root => {
+  const file = path.join(root, 'manifest.json');
+  const pin = digest(fs.readFileSync(file));
+  for (const invalid of ['', 'short', 'F'.repeat(64), 'g'.repeat(64), null, undefined])
+    assert.throws(() => verifyEvidence(root, { commit, manifestSha256: invalid }), /full lowercase SHA-256/);
+  for (const args of [
+    [root, '--commit', commit, '--manifest-sha256'],
+    [root, '--commit', commit, '--manifest-sha256', 'short'],
+    [root, '--commit', commit, '--manifest-sha256', pin, '--manifest-sha256', pin],
+  ]) assert.throws(() => parseVerificationArgs(args));
+  fs.appendFileSync(file, '\n');
+  assert.throws(() => verifyEvidence(root, { commit, manifestSha256: pin }), /Trusted manifest digest mismatch/);
+  fs.writeFileSync(file, '{invalid JSON');
+  assert.throws(() => verifyEvidence(root, { commit, manifestSha256: pin }), /Trusted manifest digest mismatch/);
+}));

@@ -73,12 +73,18 @@ function checkIdentity(manifest, expected) {
   }
 }
 
-/** Internal consistency only. Obtain the bundle and expected identity through a trusted channel. */
+/** Consistency plus an optional external manifest pin. The caller supplies the trusted reference. */
 export function verifyEvidence(root, expected) {
   root = path.resolve(root);
   const actual = inventory(root);
   check(actual.includes('manifest.json') && actual.includes('SHA256SUMS'), 'Missing manifest or checksums');
   const manifestBytes = readText(root, 'manifest.json', 4 * 1024 * 1024);
+  const manifestSha256 = hash(manifestBytes);
+  const manifestPinned = Object.hasOwn(expected, 'manifestSha256');
+  if (manifestPinned) {
+    check(sha(expected.manifestSha256, 64), 'Expected manifest digest must be a full lowercase SHA-256');
+    check(manifestSha256 === expected.manifestSha256, 'Trusted manifest digest mismatch');
+  }
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
   checkIdentity(manifest, expected);
   check(Array.isArray(manifest.files) && manifest.files.length > 0, 'Missing file entries');
@@ -121,25 +127,29 @@ export function verifyEvidence(root, expected) {
     references.add(entry.path);
   }
   const sums = manifest.files.map(entry => `${entry.sha256}  ${entry.path}`);
-  sums.push(`${hash(manifestBytes)}  manifest.json`);
+  sums.push(`${manifestSha256}  manifest.json`);
   check(readText(root, 'SHA256SUMS', 4 * 1024 * 1024).toString('utf8') === sums.join('\n') + '\n',
     'Checksum index mismatch');
-  return { source: manifest.source, ci: manifest.ci, totals, files: paths.size };
+  return { source: manifest.source, ci: manifest.ci, totals, files: paths.size, manifestSha256, manifestPinned };
 }
 
 export function parseVerificationArgs(args) {
-  check(args.length >= 3 && !args[0].startsWith('--'), 'Usage: BUNDLE --commit SHA [--repository OWNER/REPO --run ID --attempt N]');
+  check(args.length >= 3 && !args[0].startsWith('--'),
+    'Usage: BUNDLE --commit SHA [--manifest-sha256 SHA256] [--repository OWNER/REPO --run ID --attempt N]');
   const options = {};
   for (let index = 1; index < args.length; index += 2) {
     const name = args[index];
-    check(['--commit', '--repository', '--run', '--attempt'].includes(name) &&
+    check(['--commit', '--manifest-sha256', '--repository', '--run', '--attempt'].includes(name) &&
       !Object.hasOwn(options, name) && args[index + 1] && !args[index + 1].startsWith('--'), 'Invalid or duplicate option');
     options[name] = args[index + 1];
   }
   check(sha(options['--commit'], 40), 'Expected commit must be a full lowercase SHA');
+  const pinned = Object.hasOwn(options, '--manifest-sha256');
+  check(!pinned || sha(options['--manifest-sha256'], 64), 'Expected manifest digest must be a full lowercase SHA-256');
   const ciParts = ['--repository', '--run', '--attempt'].filter(key => Object.hasOwn(options, key));
   check(ciParts.length === 0 || ciParts.length === 3, 'Supply repository, run and attempt together');
-  return { root: args[0], expected: { commit: options['--commit'], ...(ciParts.length ? { ci: {
+  return { root: args[0], expected: { commit: options['--commit'],
+    ...(pinned ? { manifestSha256: options['--manifest-sha256'] } : {}), ...(ciParts.length ? { ci: {
     repository: options['--repository'], runId: options['--run'], attempt: options['--attempt'],
   } } : {}) } };
 }
@@ -148,5 +158,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { root, expected } = parseVerificationArgs(process.argv.slice(2));
   const result = verifyEvidence(root, expected);
   console.log(`Verified bundle consistency: ${result.source.commit}; ${result.totals.tests} tests; ${result.files} files.`);
+  console.log(`Manifest SHA-256: ${result.manifestSha256}; external pin: ${result.manifestPinned ? 'matched' : 'not supplied'}.`);
   console.log('Verify the trusted artifact origin and final successful CI conclusion separately.');
 }

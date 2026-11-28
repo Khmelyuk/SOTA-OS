@@ -184,7 +184,9 @@ ZIP/TAR checksums and JUnit reports, linked to the successful build/smoke run.
 Bundles expire after 30 days and do not constitute a published release.
 An [offline bundle verifier](docs/release-evidence.md#verify-a-retained-or-downloaded-bundle)
 checks the selected commit/CI identity, exact file inventory, hashes and passing report
-totals. CI runs it before artifact upload; 23 Node tests cover collection and verification.
+totals. An optional `--manifest-sha256` compares the bundle with a separately trusted
+digest printed in the CI collection log. CI runs verification before artifact upload;
+26 Node tests cover collection, verification and rejection of fully rehashed replacement bundles.
 Archive file verification on 2026-11-28: full JDK 21 build passed **480 tests**
 and all **49 focused migration/recovery cases**, without failures/errors/skips.
 Detekt and signed P10 CLI smoke passed, including valid/tampered files and
