@@ -43,8 +43,9 @@ an explicitly defined separate audit contract, without labeling it acceptance.
 | Evidence | Current coverage | Does not prove |
 |---|---|---|
 | `:persistence:test` — NumberedMigrationTest / MigrationCrashRecoveryTest | 33 dispatcher, transaction, contention and child-process interruption cases | Any actual schema-2 migration or Genesis policy |
-| `:test:migrationAcceptance` | 49 historical/schema/recovery cases after this increment (previous 45 + 4 stopped-node restores) | Full arbitrary historical database compatibility or all device failures |
+| `:test:migrationAcceptance` | 51 historical/schema/recovery cases at c59ca74 (45 + 4 stopped-node restores + 2 crashed-WAL restores) | Full arbitrary historical database compatibility or all device failures |
 | `StoppedNodeRecoveryTest` | Runtime-signed and runtime-P10 profiles × DELETE/WAL; consistent backup, exact restore, signature/receipt checks, revoked/unknown old-key denial, pending P10 continuation | Live-node backup, fresh remote revocation discovery, hardware power loss, new multiparty settlement |
+| `CrashedWalRecoveryTest` | Two child-process crash cases: committed P10 work retained through SQLite WAL recovery, consistent snapshot and repeated restoration | Hardware power loss, damaged WAL, concurrent-writer backup or fresh remote revocation discovery |
 | Full `build` and existing CLI / two-node CI rehearsals | Regression evidence for current schema-1 behavior | ADR acceptance, adoption of the Constitution or authority to deploy |
 
 The [CI evidence contract](core-genesis-mandate-recovery.md#ci-evidence-and-release-gates)

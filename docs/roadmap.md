@@ -1,8 +1,8 @@
 # Development roadmap — updated 2026-11-29
 
-Published baseline before this increment: GitHub `main` at `1730586`
-(P10 recovery from committed WAL after process crashes), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46197315356). The earlier integration
+Published baseline before this increment: GitHub `main` at `c59ca74`
+(authenticated inspection of current P10 obligations), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46199362396). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -168,6 +168,11 @@ open; no voting rule is implemented. [ADR-032](adr/ADR-032-core-genesis-mandate.
 now provides a **Proposed** decision, pinned constitutional/axiom trace and model
 compatibility review, 24 planned acceptance scenarios, migration/recovery/CI gates
 and [Q01–Q09 for separate discussion](core-genesis-mandate-questions.md).
+The [decision package](core-genesis-mandate-decision-package.md) now provides options,
+recommendations and an approval-record template. Its recommended first scope is new
+standalone founding, with existing-Core formalization explicitly deferred only if
+approved. Every question remains undecided; the next governance step is an explicit
+scoped decision, followed by protocol specifications and executable acceptance tests.
 The Constitution source is itself an unadopted draft; neither its text nor schema 1
 is changed. Resolve subject recognition, collective/holder mapping, original capacity,
 current-Core electorate/cutover, withdrawal scope and offline freshness before the

@@ -2,6 +2,8 @@
 
 Status: OPEN; companion to proposed [ADR-032](adr/ADR-032-core-genesis-mandate.md).
 No row is resolved by publishing this file. No Constitution amendment is proposed.
+The [decision package](core-genesis-mandate-decision-package.md) provides alternatives,
+recommendations, worked cases and an unfilled decision record for every row.
 
 | ID | Issue and evidence | Proposed direction / decision needed | Gate |
 |---|---|---|---|

@@ -33,7 +33,10 @@ founding consent, bounded voluntary delegation and proposed two-thirds renewal.
 It includes [source/model tracing](docs/core-genesis-mandate-traceability.md),
 [24 planned acceptance scenarios](docs/core-genesis-mandate-acceptance.md),
 [migration/recovery gates](docs/core-genesis-mandate-recovery.md) and
-[nine open decisions](docs/core-genesis-mandate-questions.md). **Proposed, not accepted:**
+[nine open decisions](docs/core-genesis-mandate-questions.md). The
+[decision package](docs/core-genesis-mandate-decision-package.md) supplies alternatives,
+recommendations, examples and an unfilled approval record for Q01–Q09.
+**Proposed, not accepted:**
 the Constitution is unchanged, schema 1 remains operational, and no authority is
 created by migration. Existing-Core formalization is distinct from new founding.
 Independent [stopped-node recovery](docs/node-backup-recovery.md) adds four executable

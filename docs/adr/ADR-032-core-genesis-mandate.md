@@ -4,6 +4,9 @@ Status: **PROPOSED — NOT ACCEPTED / NOT IMPLEMENTED**
 Date: 2026-11-28  
 Scope: founding authority, subsequent renewal and withdrawal; candidate schema 1 → 2
 
+The [decision package](../core-genesis-mandate-decision-package.md) offers alternatives
+and recommendations for Q01–Q09; none is accepted by inclusion here.
+
 ## Context and decision boundary
 
 This draft develops the owner's [architecture proposal](../core-genesis-mandate-proposal.md)

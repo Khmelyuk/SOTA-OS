@@ -13,7 +13,8 @@ collection time, collector Node version, test totals, and the size/SHA-256 of ev
 copied distribution/report. It additionally records hashes of the wrapper properties,
 frozen SQLDelight `1.db`, canonical catalogs and eight historical schema/data inputs.
 Those fixture/database inputs are identified by hash, not copied into the bundle.
-The Genesis proposal, ADR-032 review package/source manifest and stopped-node recovery
+The Genesis proposal, ADR-032 review package/source manifest,
+[Q01–Q09 decision package](core-genesis-mandate-decision-package.md) and stopped-node recovery
 runbook are also identified in provenance by hash. Their status remains Proposed;
 hashing review inputs neither accepts the ADR nor proves its planned tests pass.
 Only explicit distributions and ordinary `test` JUnit reports are copied; the

@@ -20,6 +20,7 @@ export const provenancePaths = [
   'docs/core-genesis-mandate-traceability.md',
   'docs/core-genesis-mandate-sources.json',
   'docs/core-genesis-mandate-questions.md',
+  'docs/core-genesis-mandate-decision-package.md',
   'docs/core-genesis-mandate-acceptance.md',
   'docs/core-genesis-mandate-recovery.md',
   'docs/node-backup-recovery.md',

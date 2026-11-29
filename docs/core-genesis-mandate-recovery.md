@@ -80,15 +80,15 @@ defense. No procedure can recover unbacked-up facts without another retained sou
 
 The existing [evidence collector](release-evidence.md) retains distributions, Gradle
 JUnit reports, commit/tree/run identity and SHA256SUMS only after successful CI checks.
-This increment also hashes the proposal, ADR, traceability/source manifest, questions,
-acceptance/recovery plans and stopped-node runbook in `manifest.provenance`.
+The collector also hashes the proposal, ADR, traceability/source manifest, questions,
+[decision package](core-genesis-mandate-decision-package.md), acceptance/recovery plans and stopped-node runbook in `manifest.provenance`.
 These hashes identify **review inputs**, not approved policy or passing Genesis tests.
 Raw constitutional/axiom archives, private keys and operational databases are excluded.
 
 For this review, require full `build` (including schema verifier and Detekt), collector
 tests and the existing CI CLI/two-node smoke/rehearsal sequence. Confirm the final
 workflow conclusion and artifact identity against the full tested commit. Local outputs
-alone do not prove CI or freshness. The four recovery tests appear in ordinary JUnit
+alone do not prove CI or freshness. The six recovery tests (four stopped-node and two crashed-WAL cases) appear in ordinary JUnit
 reports and in the focused migration task; do not count them twice.
 
 Before a real schema-2 release, additionally retain:
