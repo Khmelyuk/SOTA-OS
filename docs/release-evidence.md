@@ -22,6 +22,11 @@ collector does not walk the workspace or include configuration, credentials, liv
 SQLite files, Gradle caches or unrelated files. The focused migration task's reports
 are not counted again because its cases also run in the ordinary test suite.
 
+The prepared [schema-v1-rc.1 candidate](releases/schema-v1-rc.1.md) demonstrates
+retention of an original CI bundle and exact source export outside the CI expiry
+window, including independent pin verification and downloaded-distribution smoke.
+Its local copy is not verified off-host redundancy; no release/tag is published.
+
 ## Produce and inspect a bundle
 
 From a clean, committed checkout with completed build outputs:

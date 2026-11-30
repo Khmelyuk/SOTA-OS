@@ -4,6 +4,8 @@
 .idea/
 .venv/
 **/build/
+# Retained local release evidence and distributions; tracked descriptors live in docs/releases/.
+.release-archives/
 *.iml
 
 # Local agent configuration and credentials

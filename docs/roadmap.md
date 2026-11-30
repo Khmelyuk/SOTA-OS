@@ -1,13 +1,19 @@
 # Development roadmap — updated 2026-11-30
 
-Published baseline before this increment: GitHub `main` at `abc5073`
-(Core Genesis Mandate Q01–Q09 decision package, still Proposed), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46297040583). The earlier integration
+Published baseline before this increment: GitHub `main` at `c8c286b`
+(source-file verification of release evidence), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46500961530). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
 
 ## Implemented baseline
+
+- Prepared [schema-v1-rc.1 candidate dossier](releases/schema-v1-rc.1.md): pinned
+  c8c286b commit/tree, original ZIP/TAR hashes and successful CI, four bounded
+  source profiles, local retention of evidence/source/logs outside CI expiry,
+  and an executable smoke on both downloaded distributions. No tag, GitHub Release
+  or deployment is published; off-host retention and release promotion remain open.
 
 - Offline [CI evidence verification](release-evidence.md#verify-a-retained-or-downloaded-bundle):
   explicit expected commit/optional CI run, exact files, lengths/hashes and passing
@@ -242,8 +248,10 @@ documented ordering contract. Numbered dispatch, transaction/retry and guard-bef
 behavior are now implemented. Next independent increment: define release identities and
 acceptance criteria for the first real domain-motivated schema change. Direct `.sq` placement of
 conditional guards failed in the configured generator; retain their executable SQL.
-There are
-no published release/tag identities yet; `0.1.0-mvp` alone cannot identify a schema.
+The prepared `schema-v1-rc.1` dossier now pins a named candidate to c8c286b and its
+original CI assets. There are still no published release/tag identities; off-host
+retention and explicit publication remain next release steps. `0.1.0-mvp` alone
+cannot identify a schema. Named source-to-target release support remains unverified.
 Issuer selection and automatic issuance remain separate decisions;
 local comparison does not establish remote acceptance.
 Keep P05 participation and collective mandate decisions explicit; do not infer a

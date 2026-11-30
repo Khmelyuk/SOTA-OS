@@ -1,11 +1,14 @@
 # SQLite upgrade matrix and release acceptance
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 The currently verified entry points are the four frozen profiles below. They are
 identified by source commit and fixture, not by a release number. As of this review,
 GitHub has no published releases and the remote has no tags. `0.1.0-mvp` in the root
 Gradle build is an artifact version; it does not identify a unique database layout.
+The prepared [schema-v1-rc.1 dossier](releases/schema-v1-rc.1.md) now names a specific
+target commit and original CI distributions with these four bounded profiles. It
+does not publish a tag/release or create named source releases.
 No named release-to-release upgrade is yet certified. [ADR-030](adr/ADR-030-sqlite-schema-baseline.md)
 now defines persisted SQLite baseline `1`, legacy `0` adoption and opening paths.
 The [canonical inventory](sqlite-schema-inventory.md) now pins the full runtime
@@ -109,7 +112,7 @@ expiry when selecting a release. Local collection alone does not prove a fresh b
 
 | Path or condition | Current status / evidence needed |
 |---|---|
-| Named release → named release | CI build identities and artifact/report bundles are implemented. Open: select immutable named release commits/artifacts and database profiles; give each supported source an explicit row and passing target evidence |
+| Named release → named release | Prepared schema-v1-rc.1 pins target c8c286b, original distributions, retained CI/source evidence and the four profile rows. No tag/release or named source releases exist yet. Open: publish immutable release identities, establish durable off-host retention, and test each named source-to-target path |
 | Versioned `.sqm` migration chain | Frozen `1.db`, checksum protection, real SQLDelight verification and isolated numbered-migration canary implemented. Transactional dispatcher and 33 exception/process-recovery tests implemented under ADR-031. Next: a real domain-motivated schema change and declared release upgrade paths |
 | Unknown version or non-SOTA layout | Markers other than `0`/`1`, missing core tables and an empty versioned catalog now fail before schema writes; byte preservation tested. This is not full validation of arbitrary malformed databases that contain the required table names |
 | Current database → older binary (downgrade) | Unverified. Additive retry is not a downgrade contract. Recovery planning must use a stopped-node backup and matching binary/configuration; restored state needs separate acceptance |

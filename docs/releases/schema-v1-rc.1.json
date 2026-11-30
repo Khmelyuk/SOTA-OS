@@ -1,0 +1,275 @@
+{
+  "formatVersion": 1,
+  "candidateId": "schema-v1-rc.1",
+  "status": "prepared",
+  "preparedOn": "2026-11-30",
+  "repository": "Khmelyuk/SOTA-OS",
+  "source": {
+    "commit": "c8c286bea1bdee72149ca7ee44a4e2b89b480d2b",
+    "tree": "0ecf9c0c8c9bf28ea96efc85b81db51802e0b071"
+  },
+  "gitTag": null,
+  "githubRelease": null,
+  "runtimeSchemaVersion": 1,
+  "artifactVersion": "0.1.0-mvp",
+  "requires": "JDK 21; local SQLite CLI node",
+  "ci": {
+    "repository": "Khmelyuk/SOTA-OS",
+    "runId": "46500961530",
+    "attempt": "1",
+    "url": "https://github.com/Khmelyuk/SOTA-OS/actions/runs/46500961530",
+    "conclusion": "success",
+    "jobId": 142138542441,
+    "manifestSha256": "2949cafe67633d5afbc9090f89f061a34fb0d6ef29e611311caaeb6ab7b312d6",
+    "artifact": {
+      "id": 15419401316,
+      "name": "release-evidence-c8c286bea1bdee72149ca7ee44a4e2b89b480d2b-1",
+      "bytes": 34243488,
+      "sha256": "9555bdd896277472bea226e893c9f80bdc52b3ea81d12e1f5fe9be77f1e915f2",
+      "expiresAt": "2026-12-30T20:04:54Z"
+    }
+  },
+  "distributions": [
+    {
+      "path": "api/build/distributions/api-0.1.0-mvp.tar",
+      "kind": "distribution",
+      "bytes": 17398784,
+      "sha256": "d1801f00af5924983c6e7cd16e51178844edcce14e2571ee5034a6c0b0407c61"
+    },
+    {
+      "path": "api/build/distributions/api-0.1.0-mvp.zip",
+      "kind": "distribution",
+      "bytes": 17071604,
+      "sha256": "73aae93971de0ee8ee041440a8144343a9b14d699eaa1eb9c69dcb6b8028dc0c"
+    }
+  ],
+  "sourceArchive": {
+    "path": "source.tar",
+    "bytes": 3041280,
+    "sha256": "84e41ce86f6cb42333b3b8671f9a50a067dae23490fe549caa7c907e67e3e29e"
+  },
+  "supportedSources": [
+    {
+      "profile": "durable-p09",
+      "sourceCommit": "ece3ad113fef41be69e632117304e28bfca02708",
+      "sourceUserVersion": 0,
+      "targetUserVersion": 1,
+      "scope": "pinned synthetic profile only",
+      "files": [
+        {
+          "path": "test/src/test/resources/migrations/durable-p09/schema.json",
+          "bytes": 8005,
+          "sha256": "649ff7b4d82022f596db486589a8e20bf6ee9d7828ecf2eaa5e8721c24efba9a"
+        },
+        {
+          "path": "test/src/test/resources/migrations/durable-p09/data.json",
+          "bytes": 8758,
+          "sha256": "21d8fcc118d3fdd609819f48b08f032ad4e02c951483c7b07f72abf015a6cb3d"
+        }
+      ]
+    },
+    {
+      "profile": "knowledge-versions",
+      "sourceCommit": "3c1a4aa1d20cf77179e3c37580ddd682b329d018",
+      "sourceUserVersion": 0,
+      "targetUserVersion": 1,
+      "scope": "pinned synthetic profile only",
+      "files": [
+        {
+          "path": "test/src/test/resources/migrations/knowledge-versions/schema.json",
+          "bytes": 15218,
+          "sha256": "b001a70f649e388c888b5d6515b4ddd96eca9442ffacea66b8967bbdc060e0a2"
+        },
+        {
+          "path": "test/src/test/resources/migrations/knowledge-versions/data.json",
+          "bytes": 10877,
+          "sha256": "51732f8a5e9a3a2776e5543ab59df49ac20045307b8fbdad4543a6ee5f4be362"
+        }
+      ]
+    },
+    {
+      "profile": "runtime-signed",
+      "sourceCommit": "3c1a4aa1d20cf77179e3c37580ddd682b329d018",
+      "sourceUserVersion": 0,
+      "targetUserVersion": 1,
+      "scope": "pinned synthetic profile only",
+      "files": [
+        {
+          "path": "test/src/test/resources/migrations/runtime-signed/schema.json",
+          "bytes": 66969,
+          "sha256": "74766c02dc2b391b7c8ca9d1b67c8d734749fc45f306eeeb2dbd269724cd407c"
+        },
+        {
+          "path": "test/src/test/resources/migrations/runtime-signed/data.json",
+          "bytes": 17619,
+          "sha256": "6bf6b014e8c83d51fbe2e2d42a8a15ef651fb30435ac7d3e3e637ca4abbe572a"
+        }
+      ]
+    },
+    {
+      "profile": "runtime-p10",
+      "sourceCommit": "3c1a4aa1d20cf77179e3c37580ddd682b329d018",
+      "sourceUserVersion": 0,
+      "targetUserVersion": 1,
+      "scope": "pinned synthetic profile only",
+      "files": [
+        {
+          "path": "test/src/test/resources/migrations/runtime-p10/schema.json",
+          "bytes": 66767,
+          "sha256": "16014f87d9fe009b7e29e69eed8b4ef3d00cb6f7614212e6a2a19d338465fc3e"
+        },
+        {
+          "path": "test/src/test/resources/migrations/runtime-p10/data.json",
+          "bytes": 50237,
+          "sha256": "64be74e2a862aa72e80f42c9289cbb72475947c2dbed0e88e625724615a7731c"
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "ordinaryJUnit": {
+      "tests": 489,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focusedMigrationTests": 51,
+    "focusedTestsAreSubset": true,
+    "nodeToolTests": 32,
+    "provenanceFilesVerified": 21,
+    "migrationReports": [
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.CanonicalSchemaTest.xml",
+        "tests": 7
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.CrashedWalRecoveryTest.xml",
+        "tests": 2
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.HistoricalMigrationBehaviorTest.xml",
+        "tests": 3
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.HistoricalMigrationTest.xml",
+        "tests": 4
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.OpeningRetryMigrationTest.xml",
+        "tests": 12
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.P10HistoryMigrationTest.xml",
+        "tests": 3
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.P10ObligationMigrationTest.xml",
+        "tests": 1
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.P10ResumeMigrationTest.xml",
+        "tests": 3
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.RuntimeSchemaMigrationTest.xml",
+        "tests": 2
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.RuntimeSignedMigrationTest.xml",
+        "tests": 4
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.SchemaVersionMigrationTest.xml",
+        "tests": 4
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.SqlDelightBaselineTest.xml",
+        "tests": 2
+      },
+      {
+        "path": "test/build/test-results/test/TEST-sotaos.test.migration.StoppedNodeRecoveryTest.xml",
+        "tests": 4
+      }
+    ],
+    "localDistributionSmoke": {
+      "sourceCommit": "c8c286bea1bdee72149ca7ee44a4e2b89b480d2b",
+      "comparedDistributionFiles": 19,
+      "identicalContentAndModes": true,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "results": [
+        {
+          "format": "zip",
+          "help": "passed",
+          "freshAndReopen": "passed",
+          "catalog": "Schema 1: integrity OK; no FK violations; 38 tables, 2 explicit indexes, 51 triggers.",
+          "newerVersionDeniedWithoutByteChanges": true
+        },
+        {
+          "format": "tar",
+          "help": "passed",
+          "freshAndReopen": "passed",
+          "catalog": "Schema 1: integrity OK; no FK violations; 38 tables, 2 explicit indexes, 51 triggers.",
+          "newerVersionDeniedWithoutByteChanges": true
+        }
+      ]
+    }
+  },
+  "retention": {
+    "scope": "one local copy independent of CI expiry; no off-host replication verified",
+    "localDirectory": ".release-archives/schema-v1-rc.1",
+    "archiveFiles": [
+      {
+        "path": "evidence.zip",
+        "bytes": 34243488,
+        "sha256": "9555bdd896277472bea226e893c9f80bdc52b3ea81d12e1f5fe9be77f1e915f2"
+      },
+      {
+        "path": "source.tar",
+        "bytes": 3041280,
+        "sha256": "84e41ce86f6cb42333b3b8671f9a50a067dae23490fe549caa7c907e67e3e29e"
+      },
+      {
+        "path": "ci-run.json",
+        "bytes": 13075,
+        "sha256": "1827255f3f1e2c21e1e550ecdbd195e3a3fe32d27fa943ec7992f0784f762e6a"
+      },
+      {
+        "path": "ci-artifact.json",
+        "bytes": 755,
+        "sha256": "1f2ceeec238d40ff7701f3311447f6f22617416c3907a218088eb48fe020cb8d"
+      },
+      {
+        "path": "ci-job.log",
+        "bytes": 80150,
+        "sha256": "72a85e831bbc112374df89cff7fd5d2b59b09b16d9f53bf91fbd500c3367d3c4"
+      },
+      {
+        "path": "distribution-smoke.mjs",
+        "bytes": 2394,
+        "sha256": "159a7034dd8fd6e2843a4a1ce2343cadd63772dceb84b835c3344a8194a4ef21"
+      },
+      {
+        "path": "SchemaProbe.java",
+        "bytes": 1672,
+        "sha256": "17f7b556d56ac17bec3be3a55a1d1eb36d8d3f89b6b63110c5caa9b444cb060b"
+      },
+      {
+        "path": "distribution-smoke-result.json",
+        "bytes": 711,
+        "sha256": "12c49ceeddc0f4e12e5221b2c051e19f7227fa1fb45ddb85afd0f797b0fd2bf5"
+      }
+    ]
+  },
+  "recovery": {
+    "sourcePath": "docs/node-backup-recovery.md",
+    "sourceSha256": "d3272418d43e689654ce4752c6cd9f948c55e8f2c2d2c907ae35a15912a85569",
+    "scope": "same logical node; stopped writers; consistent snapshot with WAL; matching binary/configuration/keys; reconcile newer facts before resuming"
+  },
+  "exclusions": [
+    "No named release-to-release or intermediate release upgrade certified",
+    "No downgrade, arbitrary production databases, corruption or power-loss guarantee",
+    "No automatic mandate, Genesis activation or schema 2",
+    "No public production deployment acceptance",
+    "No final release approval; no Git tag or GitHub Release published"
+  ]
+}
