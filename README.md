@@ -66,6 +66,13 @@ See [archive file verification](docs/p10-exit.md#verify-an-existing-archive-file
 local obligations, including after exit and later governed fulfillment. It leaves the
 frozen archive and lifecycle unchanged. See [current responsibilities](docs/p10-exit.md#inspect-current-obligations).
 
+A [manual local pilot](docs/local-pilot.md) is now installed from the published ZIP at
+`local-pilot/schema-v1-rc.1/` on the development host. Fourteen checks passed: unsigned
+Core Loop, explicit test login, P10 interruption, consistent backup/restore and
+completion on the restored copy. The primary demo membership remains active.
+Runtime data and the test passphrase are private and excluded from Git; no listener
+or service autostart is configured. See the local installation README for commands.
+
 ## Status: Phase 3 — signed Core Loop, P09 node, P10 exit and Research CLI
 
 What exists and is source-complete:

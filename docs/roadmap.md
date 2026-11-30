@@ -1,13 +1,19 @@
 # Development roadmap — updated 2026-11-30
 
-Published baseline before this increment: GitHub `main` at `5eec251`
-(prepared schema-v1-rc.1 dossier), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46505257285). The earlier integration
+Published baseline before this increment: GitHub `main` at `2f3cd26`
+(published schema-v1-rc.1 and verified USB backup), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46511742846). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
 
 ## Implemented baseline
+
+- Installed [manual local pilot](local-pilot.md) from the published schema-v1-rc.1 ZIP:
+  isolated data, explicit synthetic identity enrollment, unsigned Core Loop and P10
+  interruption/backup/restore/completion acceptance (14 checks). Primary demo membership
+  remains active; the restored test copy is completed. No network listener/autostart
+  or independent second node; production governance and signed P09 provisioning remain separate.
 
 - Prepared [schema-v1-rc.1 candidate dossier](releases/schema-v1-rc.1.md): pinned
   c8c286b commit/tree, original ZIP/TAR hashes and successful CI, four bounded
