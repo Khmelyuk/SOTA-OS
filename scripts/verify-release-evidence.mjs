@@ -73,6 +73,26 @@ function checkIdentity(manifest, expected) {
   }
 }
 
+function verifyProvenance(root, entries) {
+  check(typeof root === 'string' && root.trim().length > 0, 'Provenance root must be a nonempty path');
+  root = path.resolve(root);
+  const rootInfo = fs.lstatSync(root);
+  check(rootInfo.isDirectory() && !rootInfo.isSymbolicLink(), 'Provenance root must be a regular directory');
+  for (const entry of entries) {
+    let current = root;
+    const parts = entry.path.split('/');
+    for (const [index, part] of parts.entries()) {
+      current = path.join(current, part);
+      const info = fs.lstatSync(current);
+      check(!info.isSymbolicLink(), 'Provenance symlinks are forbidden');
+      check(index === parts.length - 1 ? info.isFile() : info.isDirectory(),
+        'Provenance requires regular files and directories');
+    }
+    verifyFile(root, entry);
+  }
+  return entries.length;
+}
+
 /** Consistency plus an optional external manifest pin. The caller supplies the trusted reference. */
 export function verifyEvidence(root, expected) {
   root = path.resolve(root);
@@ -130,16 +150,19 @@ export function verifyEvidence(root, expected) {
   sums.push(`${manifestSha256}  manifest.json`);
   check(readText(root, 'SHA256SUMS', 4 * 1024 * 1024).toString('utf8') === sums.join('\n') + '\n',
     'Checksum index mismatch');
-  return { source: manifest.source, ci: manifest.ci, totals, files: paths.size, manifestSha256, manifestPinned };
+  const provenanceFilesVerified = Object.hasOwn(expected, 'provenanceRoot')
+    ? verifyProvenance(expected.provenanceRoot, manifest.provenance) : null;
+  return { source: manifest.source, ci: manifest.ci, totals, files: paths.size, manifestSha256, manifestPinned,
+    provenanceFilesVerified };
 }
 
 export function parseVerificationArgs(args) {
   check(args.length >= 3 && !args[0].startsWith('--'),
-    'Usage: BUNDLE --commit SHA [--manifest-sha256 SHA256] [--repository OWNER/REPO --run ID --attempt N]');
+    'Usage: BUNDLE --commit SHA [--manifest-sha256 SHA256] [--provenance-root PATH] [--repository OWNER/REPO --run ID --attempt N]');
   const options = {};
   for (let index = 1; index < args.length; index += 2) {
     const name = args[index];
-    check(['--commit', '--manifest-sha256', '--repository', '--run', '--attempt'].includes(name) &&
+    check(['--commit', '--manifest-sha256', '--provenance-root', '--repository', '--run', '--attempt'].includes(name) &&
       !Object.hasOwn(options, name) && args[index + 1] && !args[index + 1].startsWith('--'), 'Invalid or duplicate option');
     options[name] = args[index + 1];
   }
@@ -148,7 +171,10 @@ export function parseVerificationArgs(args) {
   check(!pinned || sha(options['--manifest-sha256'], 64), 'Expected manifest digest must be a full lowercase SHA-256');
   const ciParts = ['--repository', '--run', '--attempt'].filter(key => Object.hasOwn(options, key));
   check(ciParts.length === 0 || ciParts.length === 3, 'Supply repository, run and attempt together');
+  const provenance = Object.hasOwn(options, '--provenance-root');
+  check(!provenance || options['--provenance-root'].trim().length > 0, 'Provenance root must be a nonempty path');
   return { root: args[0], expected: { commit: options['--commit'],
+    ...(provenance ? { provenanceRoot: options['--provenance-root'] } : {}),
     ...(pinned ? { manifestSha256: options['--manifest-sha256'] } : {}), ...(ciParts.length ? { ci: {
     repository: options['--repository'], runId: options['--run'], attempt: options['--attempt'],
   } } : {}) } };
@@ -159,5 +185,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const result = verifyEvidence(root, expected);
   console.log(`Verified bundle consistency: ${result.source.commit}; ${result.totals.tests} tests; ${result.files} files.`);
   console.log(`Manifest SHA-256: ${result.manifestSha256}; external pin: ${result.manifestPinned ? 'matched' : 'not supplied'}.`);
+  console.log(`Provenance file bytes: ${result.provenanceFilesVerified === null ? 'not checked' : `${result.provenanceFilesVerified} matched`}.`);
   console.log('Verify the trusted artifact origin and final successful CI conclusion separately.');
 }

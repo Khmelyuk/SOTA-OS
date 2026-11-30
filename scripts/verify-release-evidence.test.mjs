@@ -45,7 +45,7 @@ test('matching detached bundle verifies without a checkout, mutation or referenc
   save(root, m);
   const before = fs.readFileSync(path.join(root, 'manifest.json'));
   assert.deepEqual(verify(root), { source: m.source, ci, totals: m.totals, files: 6,
-    manifestSha256: digest(before), manifestPinned: false });
+    manifestSha256: digest(before), manifestPinned: false, provenanceFilesVerified: null });
   assert.deepEqual(fs.readFileSync(path.join(root, 'manifest.json')), before);
   assert.equal(fs.existsSync(path.join(root, 'reference.txt')), false);
   const output = execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), root,
@@ -54,6 +54,7 @@ test('matching detached bundle verifies without a checkout, mutation or referenc
   assert.match(output, /4 tests; 6 files/);
   assert.match(output, /final successful CI conclusion separately/);
   assert.match(output, /external pin: not supplied/);
+  assert.match(output, /Provenance file bytes: not checked/);
 }));
 
 test('wrong commit, repository, run or attempt fails; local evidence cannot satisfy a CI expectation', () => fixture((root, m) => {
@@ -202,3 +203,119 @@ test('pins are strict and checked before parsing a changed manifest or reading p
   fs.writeFileSync(file, '{invalid JSON');
   assert.throws(() => verifyEvidence(root, { commit, manifestSha256: pin }), /Trusted manifest digest mismatch/);
 }));
+
+function provenanceFixture(block) {
+  fixture((root, manifest) => {
+    const source = fs.mkdtempSync(path.join(os.tmpdir(), 'sota provenance '));
+    const bytes = Buffer.alloc(150001, 0xa5);
+    const references = [['reference.txt', Buffer.from('x')], ['nested/schema.db', bytes]];
+    manifest.provenance = references.map(([relative, data]) => {
+      fs.mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+      fs.writeFileSync(path.join(source, relative), data);
+      return { path: relative, bytes: data.length, sha256: digest(data) };
+    });
+    save(root, manifest);
+    try { block(root, manifest, source); } finally { fs.rmSync(source, { recursive: true, force: true }); }
+  });
+}
+
+test('explicit provenance root verifies exact binary bytes through detached CLI without Git or mutations', () =>
+  provenanceFixture((root, m, source) => {
+    const before = m.provenance.map(e => fs.readFileSync(path.join(source, e.path)));
+    for (const local of [false, true]) {
+      if (local) { m.ci = null; save(root, m); }
+      const pin = digest(fs.readFileSync(path.join(root, 'manifest.json')));
+      const expected = { commit, provenanceRoot: source, manifestSha256: pin, ...(local ? {} : { ci }) };
+      assert.equal(verifyEvidence(root, expected).provenanceFilesVerified, 2);
+      const args = [root, '--commit', commit, '--manifest-sha256', pin, '--provenance-root', source,
+        ...(local ? [] : ['--repository', ci.repository, '--run', ci.runId, '--attempt', ci.attempt])];
+      const output = execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), ...args],
+        { cwd: os.tmpdir(), encoding: 'utf8' });
+      assert.match(output, /Provenance file bytes: 2 matched/);
+      assert.match(output, /external pin: matched/);
+      assert.deepEqual(m.provenance.map(e => fs.readFileSync(path.join(source, e.path))), before);
+      assert.equal(fs.existsSync(path.join(root, 'reference.txt')), false);
+    }
+  }));
+
+test('changed, truncated, missing and nonregular provenance files fail without repair', () =>
+  provenanceFixture((root, m, source) => {
+    const file = path.join(source, 'reference.txt');
+    const expected = { commit, ci, provenanceRoot: source };
+    for (const content of ['y', '', 'longer']) {
+      fs.writeFileSync(file, content);
+      assert.throws(() => verifyEvidence(root, expected), /File (digest|size) mismatch/);
+      assert.equal(fs.readFileSync(file, 'utf8'), content);
+    }
+    fs.unlinkSync(file);
+    assert.throws(() => verifyEvidence(root, expected), /ENOENT/);
+    fs.mkdirSync(file);
+    assert.throws(() => verifyEvidence(root, expected), /regular files/);
+    assert.ok(fs.statSync(file).isDirectory());
+  }));
+
+test('unsafe or duplicate provenance metadata is rejected before source access', () => {
+  for (const change of [m => m.provenance[0].path = '../outside',
+    m => m.provenance[0].path = '/tmp/outside', m => m.provenance[0].path = 'nested//schema.db',
+    m => m.provenance[0].path = 'nested/./schema.db', m => m.provenance[0].path = 'nested\\schema.db',
+    m => m.provenance.push(m.provenance[0]), m => m.provenance[0].bytes = 0,
+    m => m.provenance[0].sha256 = 'bad']) fixture((root, m) => {
+    change(m); save(root, m);
+    assert.throws(() => verifyEvidence(root, { commit, ci, provenanceRoot: path.join(root, 'absent') }),
+      /Invalid provenance reference/);
+  });
+});
+
+test('provenance root, intermediate directory and file symlinks fail even when target bytes match', () =>
+  provenanceFixture((root, m, source) => {
+    const expected = { commit, ci, provenanceRoot: source };
+    const link = source + '-link';
+    try {
+      fs.symlinkSync(source, link);
+      assert.throws(() => verifyEvidence(root, { ...expected, provenanceRoot: link }), /regular directory/);
+    } finally { fs.unlinkSync(link); }
+    const directory = path.join(source, 'nested');
+    fs.renameSync(directory, directory + '-original');
+    fs.symlinkSync(directory + '-original', directory);
+    assert.throws(() => verifyEvidence(root, expected), /symlinks/);
+    fs.unlinkSync(directory);
+    fs.renameSync(directory + '-original', directory);
+    const file = path.join(source, 'reference.txt');
+    fs.renameSync(file, file + '-original');
+    fs.symlinkSync(file + '-original', file);
+    assert.throws(() => verifyEvidence(root, expected), /symlinks/);
+    assert.equal(fs.readFileSync(file + '-original', 'utf8'), 'x');
+  }));
+
+test('explicit provenance roots and CLI arguments cannot silently fall back to unchecked mode', () =>
+  provenanceFixture((root, m, source) => {
+    for (const invalid of ['', '   ', null, undefined, 42])
+      assert.throws(() => verifyEvidence(root, { commit, provenanceRoot: invalid }), /nonempty path/);
+    assert.throws(() => verifyEvidence(root, { commit, provenanceRoot: path.join(source, 'absent') }), /ENOENT/);
+    assert.throws(() => verifyEvidence(root, { commit, provenanceRoot: path.join(source, 'reference.txt') }),
+      /regular directory/);
+    for (const args of [[root, '--commit', commit, '--provenance-root'],
+      [root, '--commit', commit, '--provenance-root', '   '],
+      [root, '--commit', commit, '--provenance-root', source, '--provenance-root', source]])
+      assert.throws(() => parseVerificationArgs(args));
+    assert.deepEqual(parseVerificationArgs([root, '--commit', commit, '--provenance-root', source]),
+      { root, expected: { commit, provenanceRoot: source } });
+    fs.unlinkSync(path.join(source, 'reference.txt'));
+    assert.throws(() => execFileSync(process.execPath, [path.resolve('scripts/verify-release-evidence.mjs'), root,
+      '--commit', commit, '--provenance-root', source], { stdio: 'pipe' }), error => error.status !== 0 &&
+      !error.stdout.toString().includes('Verified bundle consistency'));
+  }));
+
+test('all references must match while optional detached verification and external pin ordering are preserved', () =>
+  provenanceFixture((root, m, source) => {
+    const pin = digest(fs.readFileSync(path.join(root, 'manifest.json')));
+    fs.writeFileSync(path.join(source, 'unrelated.txt'), 'not in provenance');
+    assert.equal(verifyEvidence(root, { commit, provenanceRoot: source }).provenanceFilesVerified, 2);
+    fs.unlinkSync(path.join(source, 'nested/schema.db'));
+    assert.equal(verify(root).provenanceFilesVerified, null);
+    assert.throws(() => verifyEvidence(root, { commit, provenanceRoot: source }), /ENOENT/);
+    // A changed manifest cannot direct source reads before its independent pin check.
+    fs.appendFileSync(path.join(root, 'manifest.json'), '\n');
+    assert.throws(() => verifyEvidence(root, { commit, manifestSha256: pin, provenanceRoot: source }),
+      /Trusted manifest digest mismatch/);
+  }));

@@ -1,8 +1,8 @@
-# Development roadmap — updated 2026-11-29
+# Development roadmap — updated 2026-11-30
 
-Published baseline before this increment: GitHub `main` at `c59ca74`
-(authenticated inspection of current P10 obligations), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46199362396). The earlier integration
+Published baseline before this increment: GitHub `main` at `abc5073`
+(Core Genesis Mandate Q01–Q09 decision package, still Proposed), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46297040583). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -13,7 +13,10 @@ tracks the integrated implementation and subsequent bounded increments.
   explicit expected commit/optional CI run, exact files, lengths/hashes and passing
   report totals; optional externally trusted manifest SHA-256 detects fully rehashed
   replacement bundles. The collector prints the digest for separate retention in CI logs.
-  There are 26 Node tool tests and verification before upload. Pin trust and the final
+  Optional `--provenance-root PATH` verifies all referenced source files by size/hash
+  without Git or writes; CI requires matching checkout provenance before upload.
+  There are 32 Node tool tests. Source-file equality does not authenticate the whole
+  checkout or establish policy approval. Pin trust and the final
   successful CI conclusion must be established separately; named release acceptance remains open.
 
 - P04 parent references, ancestor validation, atomic cascades and durable

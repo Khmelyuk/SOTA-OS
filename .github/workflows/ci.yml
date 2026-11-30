@@ -43,6 +43,7 @@ jobs:
           node scripts/verify-release-evidence.mjs build/release-evidence
           --commit "$GITHUB_SHA" --repository "$GITHUB_REPOSITORY"
           --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+          --provenance-root "$GITHUB_WORKSPACE"
       - name: Retain verified distributions and reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
         with:

@@ -1,6 +1,6 @@
 # Build identity and retained release evidence
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 CI now retains a `release-evidence-<full commit SHA>-<run attempt>` artifact after
 its build, lint, tests, four CLI smoke checks and two-node rehearsal all succeed.
@@ -97,9 +97,10 @@ as collection. Absolute/traversal paths, duplicate file entries, symlinks and no
 files are rejected. Distribution hashes are streamed; manifests/checksum indexes are
 limited to 4 MiB and individual XML reports to 32 MiB. Unsupported formats fail closed.
 
-Provenance references are checked for valid, unique path/hash/size metadata; their
-source bytes are not included in the bundle and are **not reverified**. The verifier
-does not claim that the listed provenance set is sufficient for a release. Likewise,
+Provenance references are checked for valid, unique path/hash/size metadata. Their
+source bytes are not included in the bundle; by default they are **not reverified**.
+An explicit `--provenance-root PATH` additionally checks the referenced files as
+described below. Neither mode claims that the listed set is sufficient for a release. Likewise,
 internal consistency and an expected commit do not authenticate a self-contained
 manifest: an attacker who replaces files and all hashes can construct a consistent
 bundle. An independently trusted manifest pin binds that reference to the manifest's
@@ -110,20 +111,59 @@ final successful conclusion. Local `ci: null` evidence cannot satisfy CI expecta
 Use a trusted parent directory and stable extracted files; concurrent host-level path
 replacement is outside this check. Access timestamps may change under filesystem policy.
 
-Fifteen verifier tests cover detached CLI use, commit/run identity and local/CI separation,
+Twenty-one verifier tests cover detached CLI use, commit/run identity and local/CI separation,
 file damage/inventory, unsafe and duplicate paths, file/directory/root symlinks,
 malformed metadata, checksum-index changes, rehashed failed reports, count mismatches,
 required modules/distribution pairs, provenance and strict arguments. Pin tests cover
 CI/local CLI use, full bundle replacement with recomputed hashes, malformed pins,
-changed raw manifest bytes and continued payload checks. Run all 26 tests:
+changed raw manifest bytes and continued payload checks. Six of these cases cover
+provenance binary bytes, missing/changed/nonregular files, unsafe metadata, symlinks,
+strict arguments, full-reference coverage and preserved pin ordering. Run all 32 tests:
 
 ```bash
 node --test scripts/release-evidence.test.mjs scripts/verify-release-evidence.test.mjs
 ```
 
 CI now verifies its freshly collected bundle against its own commit/repository/run/attempt
-before upload. A failed verification prevents artifact publication. This is an additional
+and all provenance bytes in the checked-out workspace before upload. A failed
+verification prevents artifact publication. This is an additional
 consistency gate, not a signature, named release approval or new schema compatibility claim.
+
+## Verify provenance files
+
+Supply a separate directory containing the referenced source files at their recorded
+relative paths. This may be an exported source tree; no Git executable or metadata
+is needed. Use a trusted verifier and independently retained manifest pin:
+
+```bash
+node scripts/verify-release-evidence.mjs /path/to/extracted/release-evidence \
+  --commit FULL_COMMIT_SHA --repository Khmelyuk/SOTA-OS --run RUN_ID --attempt ATTEMPT \
+  --manifest-sha256 TRUSTED_MANIFEST_SHA256 --provenance-root /path/to/source-tree
+```
+
+The verifier checks **every** listed provenance file's exact byte length and SHA-256,
+including binary SQLDelight snapshots, historical fixtures and review documents.
+It reads only the listed files, streams their hashes and never executes source code,
+opens a database through SQLite, repairs a file or writes to either directory.
+The source directory can contain other files; it is not recursively inventoried.
+Missing, changed, truncated or nonregular entries fail. The root and each listed
+path component must be a regular directory/file, with no symlinks. Use trusted parent
+directories and stable files: concurrent host-level replacement remains outside the
+verification contract. The independent manifest pin is checked before source reads.
+
+A supplied but invalid root fails; it never silently falls back to unchecked mode.
+CLI success reports `Provenance file bytes: N matched`; without the option it reports
+`not checked`. The API returns `provenanceFilesVerified` as a count or `null`.
+Detached verification without sources remains supported, as does local `ci: null`
+evidence; source-file equality does not turn local evidence into CI evidence.
+
+This proves agreement with the manifest for its **listed files only**. It does not
+verify an entire Git tree, a clean checkout, commit ancestry, completeness of the
+provenance list or the authority of policy documents. A different checkout can have
+identical listed files. Obtain the source revision and the manifest pin independently,
+confirm the final CI conclusion, and keep named-release approval separate. CI now
+uses `--provenance-root "$GITHUB_WORKSPACE"` to check its own collected references;
+this is an additional consistency check, not an external signature.
 
 ## What this proves and what it does not
 

@@ -195,7 +195,10 @@ An [offline bundle verifier](docs/release-evidence.md#verify-a-retained-or-downl
 checks the selected commit/CI identity, exact file inventory, hashes and passing report
 totals. An optional `--manifest-sha256` compares the bundle with a separately trusted
 digest printed in the CI collection log. CI runs verification before artifact upload;
-26 Node tests cover collection, verification and rejection of fully rehashed replacement bundles.
+32 Node tests cover collection, verification, replacement-bundle rejection and
+optional [provenance file verification](docs/release-evidence.md#verify-provenance-files).
+With `--provenance-root PATH`, the verifier also checks the exact referenced schema,
+fixture and review-document bytes. CI requires this check before artifact upload.
 Current-obligations verification on 2026-11-29: full JDK 21 build passed **489 tests**
 and all **51 focused migration/recovery cases**, without failures/errors/skips.
 Detekt and signed P10 CLI smoke passed, including own obligations before/after exit,
