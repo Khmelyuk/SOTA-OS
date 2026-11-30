@@ -25,7 +25,9 @@ are not counted again because its cases also run in the ordinary test suite.
 The prepared [schema-v1-rc.1 candidate](releases/schema-v1-rc.1.md) demonstrates
 retention of an original CI bundle and exact source export outside the CI expiry
 window, including independent pin verification and downloaded-distribution smoke.
-Its local copy is not verified off-host redundancy; no release/tag is published.
+A second USB copy has now passed full verification. The candidate publication
+workflow verifies original CI/artifact/source identities before attaching eight assets
+and publishing a prerelease; publication status and limits are in its dossier.
 
 ## Produce and inspect a bundle
 

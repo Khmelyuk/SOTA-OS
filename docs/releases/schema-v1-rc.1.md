@@ -1,7 +1,9 @@
 # Schema v1 release candidate — schema-v1-rc.1
 
-Prepared: 2026-11-30. Status: **PREPARED candidate**, not a published GitHub Release,
-Git tag, production deployment approval or acceptance of ADR-032. The candidate name
+Prepared: 2026-11-30. The original JSON descriptor preserves its **PREPARED** snapshot
+and is not rewritten on publication. The [GitHub prerelease](https://github.com/Khmelyuk/SOTA-OS/releases/tag/schema-v1-rc.1)
+is the publication-status reference; prerelease publication is not production deployment
+approval or acceptance of ADR-032. The candidate name
 identifies the exact commit and original CI artifacts below. Do not move this name to
 a later build: use a new candidate record. The documentation commit containing this
 record is intentionally newer than the candidate binary.
@@ -32,9 +34,12 @@ source, original CI job log, run/artifact metadata, candidate record, verificati
 result, and the local distribution smoke script/probe/result. Its top-level
 `SHA256SUMS` binds the retained assets; the bundle has its own checksum index.
 This directory is excluded from Git and is outside Gradle `build` directories.
-It is **one local copy**, not verified off-host redundancy or an immutable archive.
-Keep it out of cleanup operations; copy it to separately managed storage and verify
-the hashes before relying on host-loss recovery. No keys, live database or deployment
+A second copy on the TRANSCEND USB drive was verified on 2026-11-30: all 581 files
+and 74,681,264 data bytes matched, including the pinned bundle and 21 provenance
+files. The [backup record](schema-v1-rc.1-backup.json) preserves that completed read-only
+check; the drive was disconnected when publication preparation started. This is
+separate-media retention, not immutable storage or a guarantee of future media health.
+Keep both copies out of cleanup operations and retain the USB copy separately. No keys, live database or deployment
 configuration are included. The small candidate record remains versioned in Git.
 
 ## Accepted evidence and bounded compatibility
@@ -114,10 +119,16 @@ disk-exhaustion or power-loss guarantee. Six stopped/crashed-WAL restore cases t
 specific synthetic states; they do not authorize cloning node identities or receipts.
 No deployment was changed while preparing this candidate.
 
-Before publication or deployment, record the exact target and scope, retain verified
-evidence on the chosen durable storage, assign a non-moving tag to the pinned commit
-and publish the exact original assets with these limitations. A tag/release is not
-created by this dossier. A later rebuild, changed binary or expanded compatibility
+The bounded [publication workflow](../../.github/workflows/publish-schema-v1-rc1.yml)
+checks the original successful CI run, artifact digest, descriptor, source archive and
+all provenance before creating the pinned tag and a draft. It verifies all eight
+uploaded asset sizes/digests before publishing as a prerelease, never as latest stable.
+Nine publication tests cover identity conflicts, safe retry, incomplete uploads and
+refusal to overwrite/delete existing assets. Its job token has repository contents-write
+and actions-read only for this publication job; no host token is stored.
+See [release notes](schema-v1-rc.1-notes.md). The original candidate JSON and local/USB
+archives retain their preparation-time bytes. Confirm the final workflow and release
+asset inventory before using publication as evidence. A later rebuild, changed binary or expanded compatibility
 claim needs a new candidate and corresponding evidence. Genesis, digital-subject
 recognition, multiparty settlement and schema 2 remain outside this candidate;
 ADR-032 is still Proposed and the Constitution is unchanged.

@@ -1,0 +1,39 @@
+name: Publish schema-v1-rc.1
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-schema-v1-rc1.yml
+      - scripts/publish-schema-v1-rc1.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-schema-v1-rc1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Khmelyuk/SOTA-OS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out publication instructions
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test publication guards and evidence verifier
+        run: node --test scripts/release-evidence.test.mjs scripts/verify-release-evidence.test.mjs scripts/publish-schema-v1-rc1.test.mjs
+      - name: Verify original evidence and publish candidate
+        run: node scripts/publish-schema-v1-rc1.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Retain publication receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: schema-v1-rc1-publication-${{ github.run_id }}
+          path: build/rc1-publication.json
+          if-no-files-found: error

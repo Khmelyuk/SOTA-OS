@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "candidateId": "schema-v1-rc.1",
+  "candidateDescriptorSha256": "63aa95e1e6af940e2ee42c366907bf1ff919cf7d869d192ea8da416bbeea7a60",
+  "status": "verified",
+  "verifiedOn": "2026-11-30",
+  "medium": "TRANSCEND USB flash drive",
+  "directory": "schema-v1-rc.1",
+  "identicalFiles": 581,
+  "fileBytes": 74681264,
+  "method": "Read-only recursive file inventory, byte lengths and SHA-256 comparison against retained local archive; top-level checksum index; exact candidate descriptor; pinned evidence verifier with source provenance",
+  "manifestSha256": "2949cafe67633d5afbc9090f89f061a34fb0d6ef29e611311caaeb6ab7b312d6",
+  "bundleFilesVerified": 120,
+  "provenanceFilesVerified": 21,
+  "filesModified": false,
+  "observation": "Verification completed while the drive was mounted; it was no longer mounted when publication preparation started. This records that completed check, not current device availability or long-term media health."
+}

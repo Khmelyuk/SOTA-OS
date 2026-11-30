@@ -1,8 +1,8 @@
 # Development roadmap — updated 2026-11-30
 
-Published baseline before this increment: GitHub `main` at `c8c286b`
-(source-file verification of release evidence), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46500961530). The earlier integration
+Published baseline before this increment: GitHub `main` at `5eec251`
+(prepared schema-v1-rc.1 dossier), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46505257285). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -12,8 +12,10 @@ tracks the integrated implementation and subsequent bounded increments.
 - Prepared [schema-v1-rc.1 candidate dossier](releases/schema-v1-rc.1.md): pinned
   c8c286b commit/tree, original ZIP/TAR hashes and successful CI, four bounded
   source profiles, local retention of evidence/source/logs outside CI expiry,
-  and an executable smoke on both downloaded distributions. No tag, GitHub Release
-  or deployment is published; off-host retention and release promotion remain open.
+  and an executable smoke on both downloaded distributions. A second USB copy passed
+  full verification (581 files). A bounded workflow promotes only those exact assets
+  to the pinned GitHub prerelease after digest checks; nine publication guard tests
+  supplement the 32 evidence-tool tests. Production deployment remains separate.
 
 - Offline [CI evidence verification](release-evidence.md#verify-a-retained-or-downloaded-bundle):
   explicit expected commit/optional CI run, exact files, lengths/hashes and passing
@@ -249,9 +251,9 @@ behavior are now implemented. Next independent increment: define release identit
 acceptance criteria for the first real domain-motivated schema change. Direct `.sq` placement of
 conditional guards failed in the configured generator; retain their executable SQL.
 The prepared `schema-v1-rc.1` dossier now pins a named candidate to c8c286b and its
-original CI assets. There are still no published release/tag identities; off-host
-retention and explicit publication remain next release steps. `0.1.0-mvp` alone
-cannot identify a schema. Named source-to-target release support remains unverified.
+original CI assets. USB retention is verified; publication is handled by the bounded
+prerelease workflow and its final GitHub release record. `0.1.0-mvp` alone cannot
+identify a schema. Named source-to-target release support remains unverified.
 Issuer selection and automatic issuance remain separate decisions;
 local comparison does not establish remote acceptance.
 Keep P05 participation and collective mandate decisions explicit; do not infer a

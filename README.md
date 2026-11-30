@@ -26,11 +26,14 @@ The [migration verifier](docs/sqlite-migration-verification.md) now consumes a f
 commits numbered steps, data, runtime guards and the marker together. The persistence
 check includes 33 additional tests, including abrupt JVM termination in DELETE/WAL modes.
 Production remains at schema `1`; the first real versioned change still needs release evidence.
-The prepared [schema-v1-rc.1 candidate](docs/releases/schema-v1-rc.1.md) pins commit
+The [schema-v1-rc.1 candidate](docs/releases/schema-v1-rc.1.md) pins commit
 `c8c286b`, original CI distributions, four historical profiles and recovery limits.
 Its evidence and source archive are retained locally outside CI expiry. Both downloaded
 ZIP/TAR distributions passed fresh/reopen and newer-version rejection smoke checks.
-This is a prepared candidate dossier; no Git tag or GitHub Release is published.
+The second copy on a TRANSCEND USB drive passed full file/hash verification.
+A bounded publication workflow verifies the original evidence before publishing
+the [GitHub prerelease](https://github.com/Khmelyuk/SOTA-OS/releases/tag/schema-v1-rc.1).
+The original preparation descriptor remains unchanged; prerelease is not deployment approval.
 
 The [Core Genesis Mandate draft ADR](docs/adr/ADR-032-core-genesis-mandate.md) now
 develops the owner's [proposal](docs/core-genesis-mandate-proposal.md): unanimous
