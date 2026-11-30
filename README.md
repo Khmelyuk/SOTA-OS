@@ -73,6 +73,11 @@ completion on the restored copy. The primary demo membership remains active.
 Runtime data and the test passphrase are private and excluded from Git; no listener
 or service autostart is configured. See the local installation README for commands.
 
+For another Linux machine, follow the Ukrainian [second test node installation guide](docs/second-test-node.md):
+pinned release download, SHA-256 verification, a fresh private database and independent
+test login. Its shell instructions were rehearsed locally; separate-host P09 provisioning
+and network acceptance remain the next stage.
+
 ## Status: Phase 3 — signed Core Loop, P09 node, P10 exit and Research CLI
 
 What exists and is source-complete:
