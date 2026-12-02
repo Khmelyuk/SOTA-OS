@@ -5,7 +5,9 @@ Date: 2026-11-28
 Scope: founding authority, subsequent renewal and withdrawal; candidate schema 1 → 2
 
 The [decision package](../core-genesis-mandate-decision-package.md) offers alternatives
-and recommendations for Q01–Q09; none is accepted by inclusion here.
+and recommendations for Q01–Q09. On 2026-12-02 the owner confirmed the Q02
+identity-separation principle only; this is not acceptance of the ADR or authority
+for implementation.
 
 ## Context and decision boundary
 
@@ -33,8 +35,17 @@ it exhausts every lawful source contemplated by Constitution Article 50.
 Keep four objects distinct: the founding agreement, the founding subjects, the
 collective constituted by their agreement, and its governing Core/mandate holder.
 The domain already distinguishes `CoreId` and `SotaId`; neither a node administrator
-nor possession of one of these IDs proves constitutional competence. The precise
-mapping of these domain objects requires Q02 below before implementation.
+nor possession of one of these IDs proves constitutional competence. The owner-confirmed Q02 principle is:
+
+The founding collective and its mandate holder have distinct logical identities.
+The holder is explicitly bound to that collective. A representative acts for the
+holder, not in a personal capacity; even a sole founder may represent it only
+under explicit, bounded, time-limited and revocable authorization. Neither
+founding, membership, a technical identifier nor possession of a credential grants
+governing power. The holder cannot originate or expand its own mandate.
+
+Exact technical bindings and representation lifecycle rules remain open; see the
+[Q02 decision record](../core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types).
 
 An agreement identifies purpose, scope, resources, participants and admission/exit
 rules; its decision policies identify electorate, representation, conflict handling,
@@ -66,8 +77,10 @@ Agreement acceptance alone cannot supply a missing delegation.
    become founders or retroactively grant authority over themselves or their resources.
 
 For one founder, step 3 requires one valid affirmative approval, not an exemption.
-The holder must remain a distinct collective, with finite and revocable powers.
-It gains no jurisdiction over future participants. An existing Sota acting as a founder
+The holder remains a distinct logical identity bound to the founded collective,
+not the founder personally and not a second founded collective. A sole founder's
+consent to founding is not itself authorization to represent the holder. The holder
+gains no jurisdiction over future participants. An existing Sota acting as a founder
 must evidence its own lawful representative and bounded source mandate; treating
 all its accounts as additional founders would double-count subjects.
 

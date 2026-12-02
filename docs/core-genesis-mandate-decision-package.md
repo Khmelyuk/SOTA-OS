@@ -1,6 +1,7 @@
 # Core Genesis Mandate — decision package
 
-Status: **PROPOSED; Q01–Q09 remain UNDECIDED.** Prepared 2026-11-29.
+Status: **PROPOSED; Q02 principle confirmed by the owner (2026-12-02),
+implementation details and other questions remain open.** Prepared 2026-11-29.
 Companion to [ADR-032](adr/ADR-032-core-genesis-mandate.md), the
 [open questions](core-genesis-mandate-questions.md), and the owner's
 [proposal](core-genesis-mandate-proposal.md). Publication, merge and successful CI
@@ -55,20 +56,32 @@ Evidence: trace subject-equality row; **GEN-02/17/24**.
 
 ## Q02 — collective, governing holder and domain types
 
-**A — recommended:** introduce explicit logical identities for the constituted
-collective and mandate holder, with typed bindings. In the proposed standalone
-scope, one constituted collective binds to one domain Core membership container;
-the governing holder remains a distinct role/identity, even if represented by the
-sole founder. A node, unit, domain Sota or SubjectRef.Core is not evidence of
-governing capacity. Nested representation is excluded pending its own approved
-binding and source checks. These are logical requirements, not approved SQL tables.
+**Owner decision, 2026-12-02: option A's identity principle only.**
+
+The founding collective and its mandate holder have distinct logical identities.
+The holder is explicitly bound to that collective. A representative acts for the
+holder, not in a personal capacity; even a sole founder may represent it only
+under explicit, bounded, time-limited and revocable authorization. Neither
+founding, membership, a technical identifier nor possession of a credential grants
+governing power. The holder cannot originate or expand its own mandate.
+
+**Rationale:** distinguish the collective that is constituted, the holder that
+receives delegated powers, and the subject that represents the holder. Representation
+must not turn a bounded collective mandate into personal founder authority. Logical
+separation does not require a second founded collective or prescribe SQL tables.
+
+**Still a proposal under A:** for the proposed standalone scope, bind one founded
+collective to one domain Core membership container. A node, unit, domain Sota or
+SubjectRef.Core is not evidence of governing capacity. Nested representation still
+requires its own approved mapping and source checks.
 
 **B:** reuse domain Core/Sota identities with explicit role bindings and equivalent
 validation. This can reduce storage changes but increases ambiguity at existing
 Authority consumers; merely renaming an ID is insufficient.
 
-**Required decision:** exact binding cardinalities, holder representation, identity
-continuity on replacement, and the standalone scope. Affects Membership, Authority
+**Still open before implementation:** exact binding cardinalities and identifier
+mapping, evidence and lifecycle of representation, holder identity continuity
+on replacement, and the standalone scope. Affects Membership, Authority
 subject references, signed payloads and every root-consumer lookup. Neither option
 allows authority to be inferred from administrative IDs. Evidence: trace mapping
 discussion, constitutional V–VI; **GEN-01/04/16/23**.
@@ -243,7 +256,8 @@ digest). The following is an **unfilled template**, not approval:
 |---|---|
 | Decision authority | Named responsible decision makers and basis for deciding this architecture/scope |
 | Revision | Exact package, ADR and source references reviewed |
-| Q01–Q09 | Each **UNDECIDED** until its selected/modified option and rationale are recorded |
+| Q02 | Owner confirmed A's logical identity separation on 2026-12-02; binding and representation details remain open |
+| Q01, Q03–Q09 | **UNDECIDED** until selected/modified options and rationale are recorded |
 | Parameters | Recognition, bindings, electorate, durations, recall, freshness/clock, source validation, cutover and review/privacy rules |
 | Scope | Included founding/subject/representation cases; explicitly excluded legacy formalization and deferred decisions, if chosen |
 | Evidence | Resolved source tensions or separately recorded blockers; test obligations and protocol specifications |

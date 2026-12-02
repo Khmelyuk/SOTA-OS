@@ -4,6 +4,8 @@ Status: **PLANNED; no Genesis runtime tests implemented**. Date: 2026-11-28.
 Contract: proposed [ADR-032](adr/ADR-032-core-genesis-mandate.md).
 Rows depend on approved answers to [Q01–Q09](core-genesis-mandate-questions.md);
 they cannot convert an unresolved policy into a passing implementation claim.
+The Q02 identity principle confirmed on 2026-12-02 is reflected below; the rows
+remain planned and do not approve the remaining Q02 design or ADR-032.
 
 Use synthetic subjects, keys and resource entitlements. Exercise domain, SQLite,
 authenticated command and P09 boundaries where applicable. For every rejection,
@@ -13,10 +15,10 @@ an explicitly defined separate audit contract, without labeling it acceptance.
 
 | ID | Scenario and adversarial input | Required result / evidence |
 |---|---|---|
-| GEN-01 | One founder; three founders; missing vote; abstention; only connected voters sign | One of one or three of three exact valid approvals can activate. Two of three cannot. Missing/abstaining/offline founder is not silently removed |
+| GEN-01 | One founder; three founders; missing vote; abstention; only connected voters sign | One of one or three of three exact valid approvals can activate. Two of three cannot. Missing/abstaining/offline founder is not silently removed. Founder consent does not make the person the holder or prove authorization to represent it |
 | GEN-02 | Change terms, scope or roster after approval; add future entrant; two accounts for one subject | Old approvals cannot authorize changed proposal. Future entrant grants only through their own procedure. One subject has one vote |
 | GEN-03 | Delegate another subject's resource; reuse membership, competence score or host role as entitlement; empty resource list | Reject missing source or broadened scope before writes. An unbounded existing Scope must not masquerade as a bounded mandate |
-| GEN-04 | Single founder without pre-existing delegated grant; nested Sota founder; cyclic source proof | Verify original capacity or valid representative chain explicitly. No fabricated parent, no circular mandate-proves-itself, no jurisdiction over outsiders |
+| GEN-04 | Single founder without pre-existing delegated grant; nested Sota founder; cyclic source proof | Verify original capacity or valid representative chain explicitly. No fabricated parent, no circular mandate-proves-itself, no jurisdiction over outsiders. Confirm separate holder identity and explicit collective binding; reject an act by a sole founder with no current representative authorization or with authority for another holder or collective |
 | GEN-05 | Renew with N=1,2,3,4 and exactly one vote below / at ceil(2N/3); abstentions | Thresholds 1,2,2,3 only if approved by agreement. All electorate members count in N; stored epoch and exact terms bind votes |
 | GEN-06 | Membership loss, recusal, withdrawal mid-ballot; N=0; partition leaves minority online | No denominator rewrite or fictive zero-member mandate. Insufficient renewal fails; continuous-support suspension tested separately according to Q04 |
 | GEN-07 | Before validFrom, exactly validFrom, just before and exactly validUntil; source expires first; clock rollback/skew | Half-open validity; earliest source cessation limits dependent scope. No self-granted grace period. Uncertain time follows approved freshness policy |
@@ -35,7 +37,7 @@ an explicitly defined separate audit contract, without labeling it acceptance.
 | GEN-20 | Failure after each DDL/data/guard boundary, before/after marker, failed COMMIT; abrupt halt under DELETE/WAL | Recover pre-transaction state or committed target; retry once without duplicate evidence. Use actual migration, not only synthetic dispatcher tests |
 | GEN-21 | Restore backup predating withdrawal; attempt old binary / forced marker downgrade; reconnect with stale cursor/key state | Fence execution and identity until current evidence and trust are revalidated. No silent authority resurrection or in-place downgrade; preserve post-backup facts |
 | GEN-22 | P10 exit concurrent with source withdrawal, renewal or settlement; refused export; retained obligations | Atomic scoped transitions; no grant resurrection, no erased obligations, no forced whole-collective exit. Additional multiparty policies require their own acceptance |
-| GEN-23 | P04/P05/P08/P09/P10 consumer holds cached authority while root source changes | Recheck current basis and dependencies in mutation transaction. A previously valid decision/invitation cannot bypass withdrawn or expired root |
+| GEN-23 | P04/P05/P08/P09/P10 consumer holds cached authority while root source changes | Recheck current basis and dependencies in mutation transaction. A previously valid decision/invitation cannot bypass withdrawn or expired root. For acts on behalf of a holder, reject mismatched collective/holder binding or invalid representative authorization even if the actor founded the collective |
 | GEN-24 | Sensitive recognition evidence, private keys, raw personal data accidentally enter public audit or CI package | Bounded access and evidence references; synthetic fixtures only in tests. CI package contains approved artifacts/reports/hashes, never operational keys or databases |
 
 ## Executable baseline, not Genesis certification
