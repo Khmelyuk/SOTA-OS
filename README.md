@@ -79,6 +79,8 @@ test login. Alpha now reports a successful two-machine P09 rehearsal using tempo
 HTTPS through SSH forwarding. The [cross-host acceptance record](docs/p09-cross-host-acceptance.md)
 separates that report from inspected offline evidence: the exact cross-host JSON and
 test-host changes still await independent review. Permanent network deployment remains separate.
+The [repeatable regression protocol](docs/p09-cross-host-acceptance.md#repeatable-two-physical-host-regression-protocol)
+defines source pins, lost-response/replay checks and bounded process cleanup for a prepared staging setup.
 
 ## Status: Phase 3 — signed Core Loop, P09 node, P10 exit and Research CLI
 

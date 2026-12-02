@@ -60,6 +60,101 @@ backup are separate and unchanged.
    run evidence independently of temporary directories. Schedule further tests only
    for uncovered cases; receipt of evidence does not require repeating the same run.
 
+## Repeatable two-physical-host regression protocol
+
+This is an operator protocol reviewed against the locally available staging driver,
+not a new installer, executable supervisor or completed rerun. It develops the CNC
+proposal `ACK-SOTA-P09-REGRESSION-1202`. The reference outcome is the reported
+two-record run above; the separate ten-record Core Loop rehearsal used one host.
+
+### Freeze inputs
+
+- Record the release base `c8c286bea1bdee72149ca7ee44a4e2b89b480d2b`, schema 1,
+  and each host's actual OS, architecture and JDK 21 version. Pin the full staging
+  source manifest, changes from that base and each host's runtime dependencies.
+- The driver is a staging addition, absent from the published ZIP. The locally
+  inspected `CrossHost.kt` SHA-256 is
+  `eaef603c040092d606d896287bfde6469479951710f70290825036125f5d058e`;
+  its `P09Stage.java` helper is
+  `af16e28f550901a257cefbf5faf416abf62f7f062763e11e947379072b77ff38`.
+  These pins alone do not prove what ran on the remote host. Missing sources,
+  dependencies, approvals or unmatched pins block execution. The complete staging
+  package and cross-host run manifest still need to be delivered and reviewed.
+- Use a new run ID and fresh synthetic profiles independently created on their hosts:
+  distinct node/actor IDs, Ed25519/TLS keys and private SQLite stores. Preserve them
+  across restarts within the run. Verify both public fingerprints through the agreed
+  channel before enrollment. Never clone identities or trust receipts.
+- Initial fixture authority is an explicit test trust anchor. Subsequent key/peer
+  enrollment uses governed APIs under a locally authenticated operator; this does
+  not implement Genesis or production authority issuance.
+- Keep directories 0700 and private files 0600. Private keys stay on their host;
+  direction-specific bearer tokens use the protected transfer channel and remain
+  outside shared evidence. Generate each host's own classpath; absolute classpath
+  files from another machine are not portable.
+
+### Exercise one database owner per host
+
+The inspected staging entry point is
+`CrossHostKt PROFILE PEER_PASSPORT WORK APPROVAL COMMAND`. Commands are
+`fixture-init`, `record ID`, `serve PORT`, `once HTTPS_ENDPOINT TOKEN_FILE [drop]`
+and `snapshot`. Run participants in separate JVMs, retain exit codes/output and
+wait for each process to close its store before another opens it.
+
+1. Initialize each new work directory once. Record one distinct signed fixture fact
+   per host. Baseline: one record each and checkpoints `(0, 0)`.
+2. Start B's listener on loopback; require `READY PORT` within 60 seconds and a live
+   child. Use temporary forwarding through the authorized SSH channel.
+   `https://localhost:FORWARDED_PORT/p09` requires `DNS:localhost` in the certificate
+   and explicit peer-certificate trust. Do not disable hostname verification.
+3. Send a wrong bearer from A. Require rejection and unchanged journals/checkpoints
+   on both hosts. Stop B before inspecting its SQLite through a separate JVM.
+4. Restart B and run A's `once ... drop`. The driver completes the real HTTPS
+   exchange, then discards the response before the sender's local completion.
+   Require `DROP_EXPECTED`; after stopping B, A still has one record and `(0, 0)`,
+   while B has both records and `received=1`. An unrelated network error does not
+   prove that the receiver committed before the response was lost.
+5. Reopen the same profiles/stores in new JVMs. Restart B; perform three ordinary
+   A-to-B exchanges, each in a new JVM. A must reach two records and `(2, 2)`.
+   Stop B, start A and perform three B-to-A exchanges. Stop A. Both snapshots must
+   contain two identical signed records and checkpoints `(2, 2)`.
+6. Restart B, perform an exact A-to-B replay and stop B. Fresh snapshots on both
+   hosts must match their preceding stable snapshots: no new records, IDs,
+   conflicts or checkpoint changes. Compare full records sorted by event ID,
+   verify signatures and require unique-ID count = journal count = 2. SQLite
+   file hashes or local insertion order are not substitutes for that comparison.
+
+### Bound shutdown and retain evidence
+
+The operator/supervisor must own every participant and forwarding PID. The driver
+implements `READY`, stdin `stop` and `STOPPED`; it does not implement the external
+supervisor's deadlines. On success or failure, send `stop`, wait at most 30 seconds,
+require `STOPPED` plus exit 0 and reap the participant. Close the owned SSH forwarder
+after participant cleanup attempts; verify its exit and the owned listener's removal.
+On timeout, terminate only the owned process, wait at most five seconds, then force
+termination if necessary and reap it. Forced cleanup is FAIL, even if it succeeds.
+An unreachable host or unconfirmed remote cleanup blocks PASS. Never kill by broad
+process name or close an unrelated SSH control session.
+
+Retain per-host source/runtime pins, run/node/actor IDs, public fingerprints,
+baseline, denial, post-loss, post-restart, final and replay snapshots, READY/STOPPED,
+participant/tunnel exit codes and UTC observations. Hash an explicit allowlist of
+non-secret evidence and preserve original bytes outside temporary directories.
+A rerun gets a new evidence directory; do not overwrite the reference run.
+PASS requires both hosts' evidence and confirmed cleanup, not just an agent ACK.
+
+Offline fallback, on a prepared staging checkout with cached dependencies:
+
+```bash
+./gradlew --offline :test:test \
+  --tests 'sotaos.test.sync.SyncValidationTest' \
+  --tests 'sotaos.test.sync.SyncRecoveryTest' \
+  --rerun-tasks --console=plain --max-workers=2
+```
+
+Retain fresh XML, output and exit status: 14 tests, zero failures/errors/skips.
+This does not replace physical-host TLS, forwarding, independent key possession
+or shutdown acceptance. No listeners or reruns were started for this documentation.
+
 ## Boundaries
 
 The channel used by Alpha and Bravo to exchange reports is separate from P09.

@@ -1,8 +1,8 @@
 # Development roadmap — updated 2026-12-02
 
-Published baseline before this increment: GitHub `main` at `9f24cf6`
-(verified second-node installation instructions), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46519642754). The earlier integration
+Published baseline before this increment: GitHub `main` at `ebd5491`
+(cross-host report and evidence review boundaries), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46907031263). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
@@ -14,6 +14,9 @@ tracks the integrated implementation and subsequent bounded increments.
   after lost-response/restart/retry over temporary HTTPS through SSH forwarding.
   Cross-host JSON/hash and fixture changes await independent review. Separately inspected
   14 passing offline test results and a one-host rehearsal log are retained locally.
+  The repeatable staging protocol now specifies source/helper pins, two-host
+  loss/restart/replay checks and bounded cleanup. Driver commands were inspected locally;
+  the protocol is not an installed supervisor or a new physical-host test result.
 
 - Prepared the Ukrainian [second test node installation guide](second-test-node.md)
   with pinned release links, a private fresh store and a separate local identity.
