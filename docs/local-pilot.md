@@ -4,6 +4,10 @@ Completed on the development host: 2026-11-30. This is a **manual, local, synthe
 CLI deployment**, installed from the published release ZIP without rebuilding it.
 It is not a public service or approval to process real participants' data.
 
+For the later, separate two-machine rehearsal reported by Alpha on 2026-12-02,
+see the [cross-host evidence review](p09-cross-host-acceptance.md). It does not
+convert this installation's unsigned demo history into signed P09 facts.
+
 | Item | Value |
 |---|---|
 | Installation | `/home/zvd/sota-os/local-pilot/schema-v1-rc.1` |

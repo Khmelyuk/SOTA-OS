@@ -75,8 +75,10 @@ or service autostart is configured. See the local installation README for comman
 
 For another Linux machine, follow the Ukrainian [second test node installation guide](docs/second-test-node.md):
 pinned release download, SHA-256 verification, a fresh private database and independent
-test login. Its shell instructions were rehearsed locally; separate-host P09 provisioning
-and network acceptance remain the next stage.
+test login. Alpha now reports a successful two-machine P09 rehearsal using temporary
+HTTPS through SSH forwarding. The [cross-host acceptance record](docs/p09-cross-host-acceptance.md)
+separates that report from inspected offline evidence: the exact cross-host JSON and
+test-host changes still await independent review. Permanent network deployment remains separate.
 
 ## Status: Phase 3 — signed Core Loop, P09 node, P10 exit and Research CLI
 

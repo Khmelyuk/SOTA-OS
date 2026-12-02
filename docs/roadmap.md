@@ -1,19 +1,26 @@
-# Development roadmap — updated 2026-11-30
+# Development roadmap — updated 2026-12-02
 
-Published baseline before this increment: GitHub `main` at `7cc3e6d`
-(installed and accepted manual local pilot), with successful
-[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46517182223). The earlier integration
+Published baseline before this increment: GitHub `main` at `9f24cf6`
+(verified second-node installation instructions), with successful
+[CI](https://github.com/Khmelyuk/SOTA-OS/actions/runs/46519642754). The earlier integration
 review started at `1f6d175` (human-invoked Research CLI); the local checkout had
 been based on `ece3ad1` and was missing 26 upstream commits. The roadmap now
 tracks the integrated implementation and subsequent bounded increments.
 
 ## Implemented baseline
 
+- Recorded [cross-host P09 acceptance evidence status](p09-cross-host-acceptance.md):
+  Alpha reports two physical hosts, two matching signed records and positions 2/2
+  after lost-response/restart/retry over temporary HTTPS through SSH forwarding.
+  Cross-host JSON/hash and fixture changes await independent review. Separately inspected
+  14 passing offline test results and a one-host rehearsal log are retained locally.
+
 - Prepared the Ukrainian [second test node installation guide](second-test-node.md)
   with pinned release links, a private fresh store and a separate local identity.
   Eight groups of local instruction checks passed, including authenticated reads and
   refusal to overwrite an existing installation; no authority or peer is auto-provisioned.
-  Installation on a second physical host and governed P09 pairing remain operational work.
+  Alpha reports second-host CLI acceptance and the bounded cross-host run above;
+  its evidence review and permanent governed deployment remain operational work.
 
 - Installed [manual local pilot](local-pilot.md) from the published schema-v1-rc.1 ZIP:
   isolated data, explicit synthetic identity enrollment, unsigned Core Loop and P10
