@@ -7,6 +7,11 @@ they cannot convert an unresolved policy into a passing implementation claim.
 The Q02 identity principle confirmed on 2026-12-02 is reflected below; the rows
 remain planned and do not approve the remaining Q02 design or ADR-032.
 
+An owner-authorized [Q02 test-only prototype](core-genesis-q02-prototype.md) now has
+14 executable tests for identity separation and representation boundaries. These use
+a synthetic review stub, not production Genesis authorization; no GEN row below is
+marked implemented or certified by that experiment.
+
 Use synthetic subjects, keys and resource entitlements. Exercise domain, SQLite,
 authenticated command and P09 boundaries where applicable. For every rejection,
 compare authority, membership, consent, event, journal and receipt state before/after;

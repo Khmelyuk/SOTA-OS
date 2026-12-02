@@ -43,9 +43,15 @@ It includes [source/model tracing](docs/core-genesis-mandate-traceability.md),
 [migration/recovery gates](docs/core-genesis-mandate-recovery.md) and
 [nine open decisions](docs/core-genesis-mandate-questions.md). The
 [decision package](docs/core-genesis-mandate-decision-package.md) supplies alternatives,
-recommendations, examples and an unfilled approval record for Q01–Q09.
-**Proposed, not accepted:**
-the Constitution is unchanged, schema 1 remains operational, and no authority is
+recommendations, examples and a decision record: Q02's identity principle is confirmed,
+while its technical details and the other questions remain open.
+**ADR Proposed, not accepted:**
+The owner confirmed Q02 identity separation and authorized an isolated
+[representation prototype](docs/core-genesis-q02-prototype.md): 14 tests exercise
+explicit appointment, bounded/revocable representation and stable holder identity on
+replacement. It lives only in test sources; Core/Sota mapping and production policy
+remain open. No working-database migration or real mandate activation is included.
+The Constitution is unchanged, schema 1 remains operational, and no authority is
 created by migration. Existing-Core formalization is distinct from new founding.
 Independent [stopped-node recovery](docs/node-backup-recovery.md) adds four executable
 DELETE/WAL restore cases covering signed P09 history and P10 continuation.

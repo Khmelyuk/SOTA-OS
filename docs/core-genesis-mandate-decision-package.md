@@ -56,6 +56,10 @@ Evidence: trace subject-equality row; **GEN-02/17/24**.
 
 ## Q02 — collective, governing holder and domain types
 
+The [technical options and test-only prototype](core-genesis-q02-prototype.md) compare
+Core/Sota bindings, representation checks and holder continuity. The owner's later
+instruction permits this synthetic experiment; it selects no remaining production policy.
+
 **Owner decision, 2026-12-02: option A's identity principle only.**
 
 The founding collective and its mandate holder have distinct logical identities.
@@ -263,7 +267,9 @@ digest). The following is an **unfilled template**, not approval:
 | Evidence | Resolved source tensions or separately recorded blockers; test obligations and protocol specifications |
 | Approval | Explicit disposition, authorized approvers and date; no inferred approval from merge/CI |
 
-Blank required fields block dependent implementation. Scoped deferral of Q03 or
+Blank required fields block dependent production integration, migration and activation.
+The owner has separately authorized synthetic Q02 prototypes/tests; their explicit
+hypotheses are not decisions or approval of production behavior. Scoped deferral of Q03 or
 legacy conversion in Q08 must still decide the rejection/isolation behavior for
 the first release. Engineering approval is distinct from the later consent of
 each actual founder and never supplies that consent.

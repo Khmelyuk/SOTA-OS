@@ -2,6 +2,8 @@
 
 Status: OPEN; companion to proposed [ADR-032](adr/ADR-032-core-genesis-mandate.md).
 Q02 records a confirmed principle with implementation details still open.
+Its [binding/representation options and isolated prototype](core-genesis-q02-prototype.md)
+are authorized for synthetic testing; production integration, migration and activation remain gated.
 Publication does not approve the ADR. No Constitution amendment is proposed.
 The [decision package](core-genesis-mandate-decision-package.md) provides alternatives,
 recommendations, worked cases and an unfilled decision record for every row.

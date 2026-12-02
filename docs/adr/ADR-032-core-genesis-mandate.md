@@ -1,6 +1,7 @@
 # ADR-032 — Core Genesis Mandate
 
-Status: **PROPOSED — NOT ACCEPTED / NOT IMPLEMENTED**  
+Status: **PROPOSED — NOT ACCEPTED / NOT IMPLEMENTED IN PRODUCTION**
+
 Date: 2026-11-28  
 Scope: founding authority, subsequent renewal and withdrawal; candidate schema 1 → 2
 
@@ -8,6 +9,10 @@ The [decision package](../core-genesis-mandate-decision-package.md) offers alter
 and recommendations for Q01–Q09. On 2026-12-02 the owner confirmed the Q02
 identity-separation principle only; this is not acceptance of the ADR or authority
 for implementation.
+
+The owner's subsequent instruction authorizes an isolated [Q02 prototype and tests](../core-genesis-q02-prototype.md)
+on synthetic data. This does not accept the ADR or authorize production integration,
+working-database migration or real mandate activation. Technical options remain open.
 
 ## Context and decision boundary
 
