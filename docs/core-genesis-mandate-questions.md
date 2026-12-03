@@ -1,9 +1,9 @@
 # Core Genesis Mandate — decisions requiring separate discussion
 
 Status: OPEN; companion to proposed [ADR-032](adr/ADR-032-core-genesis-mandate.md).
-Q02 records a confirmed principle with implementation details still open.
-Its [binding/representation options and isolated prototype](core-genesis-q02-prototype.md)
-are authorized for synthetic testing; production integration, migration and activation remain gated.
+Q02 records the owner-approved first-release binding, appointment and cutover rules.
+The [isolated prototype](core-genesis-q02-prototype.md) may be extended with synthetic
+tests independently of Alpha. Production integration, migration and activation remain gated.
 Publication does not approve the ADR. No Constitution amendment is proposed.
 The [decision package](core-genesis-mandate-decision-package.md) provides alternatives,
 recommendations, worked cases and an unfilled decision record for every row.
@@ -11,7 +11,7 @@ recommendations, worked cases and an unfilled decision record for every row.
 | ID | Issue and evidence | Proposed direction / decision needed | Gate |
 |---|---|---|---|
 | Q01 | Constitution I–II recognizes intellect-subjects without a substrate exclusion; local A01/A14 engineering notes and ADR-006 implement human primacy / AI ≠ PRINCIPAL. Current Identity, Membership and Consent use PersonId | Separate recognized subject from account, technical AGENT and representative. Determine recognition/appeal and identity continuity for digital subjects, then explicitly reconcile the implementation policy. Do not rewrite constitutional equality or automatically recognize a model | Subject model and any digital founding |
-| Q02 | The founded collective, its mandate holder and the representative are distinct; Constitutional SOTA, organizational Core and the `CoreId`/`SotaId` domain types are not synonyms | **Principle confirmed by owner, 2026-12-02:** separate holder identity explicitly bound to the founded collective. A sole founder may act only as an explicitly authorized representative, within a time-limited and revocable mandate. **Open:** exact domain bindings, cardinalities, representation lifecycle, replacement continuity and nested representation. See [decision record](core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types). | Schema and command design remain gated |
+| Q02 | Separate the founded collective, mandate holder and representative | **Decided for standalone genesis, 2026-12-03:** immutable typed Core binding, separate constituent appointment, later appointment/recall by a proven competent body, atomic no-overlap cutover and command binding to the original appointment. See the [decision record](core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types). Nested Sota, existing-Core formalization, wire and freshness policies remain outside the approved scope. | Synthetic tests may proceed; production integration and migration remain gated |
 | Q03 | An existing Core may have historic founders, members and host-issued roots but no verified current constituent procedure | Establish current agreement, entitled subjects, source capacities and formalization procedure. Keep legacy history; neither 100% historic founders nor 2/3 current members is presumed sufficient | Existing-Core formalization; no automatic backfill |
 | Q04 | 100% genesis is the owner's requirement; 2/3 renewal is proposed. Constitution Art. 54 does not prescribe either number | Approve renewal electorate, membership changes, representation, recusal, ties/abstention, decision window and whether loss of continuing confidence suspends an unexpired mandate. Freeze each ballot snapshot; never quietly shrink denominator | Quorum lifecycle |
 | Q05 | Art. 52 supports revocation; individual source withdrawal need not be identical to dissolution or whole-mandate recall | Define whole/partial suspension and separability, whole-mandate recall procedure, finite handover and accountability. Withdrawal of one's own source requires no holder permission | Revocation, descendants, P10 integration |

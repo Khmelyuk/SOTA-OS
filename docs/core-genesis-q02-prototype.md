@@ -1,6 +1,6 @@
 # Q02 — binding and representation experiment
 
-Status: **test-only prototype and discussion options; production decisions open**.
+Status: **test-only prototype; scoped Q02 rules approved, production integration gated**.
 The owner confirmed identity separation in `f61f75635f6776dd8d8d46e8560c26d3a4af21d1`
 and subsequently authorized a synthetic prototype and tests. This authorizes neither
 working-database migration nor activation of real mandates. ADR-032 remains Proposed;
@@ -15,7 +15,7 @@ authorize representation. Even a sole founder needs a separate explicit, bounded
 time-limited and revocable authorization. The holder cannot create or expand its
 own mandate. The technical choices below do not amend this principle.
 
-## Binding options for the next decision
+## Binding options evaluated
 
 All options retain an independent logical `HolderId`; none uses a Person ID, account,
 host administrator, key or plain existing collective ID as the holder's authority.
@@ -27,10 +27,11 @@ Names below describe candidate logical types, not approved tables or public APIs
 | B | `HolderId → SotaId` | Fits a constituted unit represented by the existing domain Sota | Sota can contain several Cores; attachment grants no authority over them. Their scopes, electorate and sources require independent checks; creating a fictitious second collective is forbidden |
 | C | `HolderId → CollectiveRef(CoreId OR SotaId)` with an explicit kind | Supports both approved levels without confusing equal textual IDs | More validation and consumer changes; no implicit hierarchy, dual binding or fallback from one kind to the other; nested representation remains separately gated |
 
-Prototype **A** fixes one holder/one Core and one current representative. These are
-experimental constraints, not accepted cardinalities. A collective with multiple
-holders, a joint representative set, Core-to-Sota rebinding or merge/split cannot be
-inferred from this experiment. A tag or lookup alone proves identity, not mandate validity.
+Prototype **A** exercises one holder, one Core and one representative in memory.
+On 2026-12-03 the owner selected **C's typed model with A's Core-only scope** for
+standalone genesis. See the [decision record](core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types).
+Multiple holders, joint representation, Sota binding, re-binding and structural
+changes are outside the approved scope. A tag or lookup proves no mandate validity.
 
 ## What the executable prototype does
 
@@ -67,7 +68,7 @@ redelivery of the current unchanged appointment is idempotent, while still subje
 current review/source/time checks. This tests appointment-reference replay, **not**
 cryptographic signature replay or distributed concurrent transactions.
 
-## Proposed production verification sequence — not implemented
+## Verification target — not implemented in production
 
 1. Authenticate the acting subject and bind the signed request to its exact purpose,
    collective, holder, mandate revision and representation decision. Key possession
@@ -77,10 +78,9 @@ cryptographic signature replay or distributed concurrent transactions.
 3. Resolve the original source entitlement and mandate; verify status, scope, dependency
    chain and current validity. A holder's assertion cannot establish its own root.
 4. Verify the separate representation decision and the appointing authority's basis.
-   Possible procedures are an explicit constituent appointment, or later appointment
-   by an independently authorized body with bounded `appoint` competence. **Neither
-   procedure is selected here.** The first appointment must not require a representative
-   to create their own missing power; a technical recorder is not the decision maker.
+   Require a separate unanimous constituent appointment for first standalone genesis;
+   later appointment or recall requires explicit, independently sourced competence
+   under the agreement. A technical recorder is not the decision maker.
 5. Check exact representative identity, binding, capability, time limits, revocations,
    conflicts and required freshness. Consent to founding or a renewal vote cannot be
    reused as this separate authorization. Authorization cannot outlive its sources.
@@ -94,7 +94,7 @@ single-threaded, in-memory and caller-clocked; it cannot enforce these productio
 
 ## Continuity when the representative changes
 
-Recommended rule for discussion: retain the **holder ID, its collective binding,
+Approved rule: retain the **holder ID, its collective binding,
 mandate reference and historical evidence** when replacing only a representative.
 Create a new representation decision; preserve the old decision and actions with
 their original actor. A new representative gains only explicitly granted remaining
@@ -109,19 +109,20 @@ After source narrowing it conservatively rejects an appointment whose complete s
 no longer fits; partial continuation is not chosen silently. It has no durable
 revocation ledger, restore semantics or asynchronous handover implementation.
 
-## Decisions still needed
+## Next isolated test slice
 
-| ID | Decision | Prototype assumption / dependency |
-|---|---|---|
-| Q02-BIND | Core, Sota or typed union; holder/collective cardinality; permissible rebinding | A / one-to-one only in tests; broader scope and Q03/Q08 remain open |
-| Q02-ISSUER | Who appoints/revokes the first and later representatives, with what evidence and quorum? | External review stub; Q04/Q07/Q09, no founder/admin privilege |
-| Q02-TERMS | Capability vocabulary, duration ceilings, multiple or joint representatives and redelegation | Exact capabilities, finite terms, one representative; no subdelegation implemented |
-| Q02-CUTOVER | Atomic replacement, gap/overlap, pending commands and conflict resolution | Expected prior ID; immediate exclusive cutover in one process |
-| Q02-CONTINUITY | When is it replacement of a representative versus creation/replacement/dissolution of the holder? | Holder stays stable for representative change; structural changes unsupported |
-| Q02-EVIDENCE | Signed payloads, attribution/privacy, key changes, revocation freshness and clock uncertainty | In-memory evidence and injected clock; Q01/Q05/Q06/Q09 unresolved |
+Continue on synthetic inputs without waiting for Alpha. The baseline `act()` reads
+the current appointment but does not receive the command's original appointment ID.
+Add an issuance-bound command envelope and reject stale commands before effects,
+including when the same subject is reappointed. Test cutover after enqueue, recall
+without a successor, exact redelivery, conflicting decisions in both orders,
+recovery of a pre-recall snapshot and a simulated unknown external outcome. See
+the [planned acceptance additions](core-genesis-mandate-acceptance.md#q02-isolated-acceptance-additions-planned).
 
-These decisions still gate production integration, real activation and migration.
-They do not block further explicitly isolated tests of alternative hypotheses.
+Canonical encoding and signatures, trust rules and applicable decision procedures,
+freshness bounds, persistent transactions and recovery contracts remain integration
+gates. Use synthetic test models; do not integrate the production command path or
+modify the working schema, databases or real mandates.
 
 ## Verification and limits
 

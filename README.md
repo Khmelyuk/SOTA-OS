@@ -41,16 +41,17 @@ founding consent, bounded voluntary delegation and proposed two-thirds renewal.
 It includes [source/model tracing](docs/core-genesis-mandate-traceability.md),
 [24 planned acceptance scenarios](docs/core-genesis-mandate-acceptance.md),
 [migration/recovery gates](docs/core-genesis-mandate-recovery.md) and
-[nine open decisions](docs/core-genesis-mandate-questions.md). The
+[nine design questions](docs/core-genesis-mandate-questions.md). The
 [decision package](docs/core-genesis-mandate-decision-package.md) supplies alternatives,
-recommendations, examples and a decision record: Q02's identity principle is confirmed,
-while its technical details and the other questions remain open.
+recommendations, examples and a decision record. The owner approved scoped Q02
+binding, appointment and cutover rules on 2026-12-03; the other questions remain open.
 **ADR Proposed, not accepted:**
 The owner confirmed Q02 identity separation and authorized an isolated
 [representation prototype](docs/core-genesis-q02-prototype.md): 14 tests exercise
 explicit appointment, bounded/revocable representation and stable holder identity on
-replacement. It lives only in test sources; Core/Sota mapping and production policy
-remain open. No working-database migration or real mandate activation is included.
+replacement. It lives only in test sources. Further isolated tests may proceed
+without Alpha; production integration, working-database migration and real mandate
+activation are not authorized.
 The Constitution is unchanged, schema 1 remains operational, and no authority is
 created by migration. Existing-Core formalization is distinct from new founding.
 Independent [stopped-node recovery](docs/node-backup-recovery.md) adds four executable

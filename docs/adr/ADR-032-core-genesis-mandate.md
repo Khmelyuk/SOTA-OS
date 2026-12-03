@@ -6,13 +6,15 @@ Date: 2026-11-28
 Scope: founding authority, subsequent renewal and withdrawal; candidate schema 1 → 2
 
 The [decision package](../core-genesis-mandate-decision-package.md) offers alternatives
-and recommendations for Q01–Q09. On 2026-12-02 the owner confirmed the Q02
-identity-separation principle only; this is not acceptance of the ADR or authority
-for implementation.
+and recommendations for Q01–Q09. The owner confirmed identity separation on
+2026-12-02 and approved the scoped Q02 binding, appointment and cutover rules
+on 2026-12-03. See the [Q02 decision record](../core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types).
+This decision does not accept ADR-032 as a whole or authorize production integration.
 
-The owner's subsequent instruction authorizes an isolated [Q02 prototype and tests](../core-genesis-q02-prototype.md)
-on synthetic data. This does not accept the ADR or authorize production integration,
-working-database migration or real mandate activation. Technical options remain open.
+[Isolated Q02 prototypes and tests](../core-genesis-q02-prototype.md) on synthetic
+data may continue without waiting for Alpha. Production integration requires
+a separate decision on the applicable policy and verified implementation;
+working-database migration and real mandate activation remain deferred.
 
 ## Context and decision boundary
 
@@ -49,8 +51,18 @@ under explicit, bounded, time-limited and revocable authorization. Neither
 founding, membership, a technical identifier nor possession of a credential grants
 governing power. The holder cannot originate or expand its own mandate.
 
-Exact technical bindings and representation lifecycle rules remain open; see the
-[Q02 decision record](../core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types).
+For first-release standalone genesis, use a separate `HolderId` with one immutable
+`CollectiveRef.Core(CoreId)` binding, one Genesis holder per Core and at most one
+current representative. The binding is typed; Sota binding, re-binding and nested
+authority are not enabled. Binding establishes identity, not competence.
+
+The first appointment is a separate constituent decision, signed affirmatively by
+every founder on the fixed roster. Subsequent appointment or recall requires an
+independently sourced, explicit competence under the current agreement. Each command
+binds its original appointment and mandate revision; revalidate both before effect.
+Cutover is atomic against the exact previous appointment, with no overlap or grace.
+Unresolved rival decisions and unknown freshness deny affected execution. The detailed
+rules, evidence and deferred scope are in the [Q02 decision record](../core-genesis-mandate-decision-package.md#q02--collective-governing-holder-and-domain-types).
 
 An agreement identifies purpose, scope, resources, participants and admission/exit
 rules; its decision policies identify electorate, representation, conflict handling,

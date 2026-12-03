@@ -1,7 +1,8 @@
 # Core Genesis Mandate — decision package
 
-Status: **PROPOSED; Q02 principle confirmed by the owner (2026-12-02),
-implementation details and other questions remain open.** Prepared 2026-11-29.
+Status: **ADR-032 Proposed; the owner approved the scoped Q02 rules on
+2026-12-03. Other decisions and production integration remain gated.**
+Prepared 2026-11-29.
 Companion to [ADR-032](adr/ADR-032-core-genesis-mandate.md), the
 [open questions](core-genesis-mandate-questions.md), and the owner's
 [proposal](core-genesis-mandate-proposal.md). Publication, merge and successful CI
@@ -56,39 +57,69 @@ Evidence: trace subject-equality row; **GEN-02/17/24**.
 
 ## Q02 — collective, governing holder and domain types
 
-The [technical options and test-only prototype](core-genesis-q02-prototype.md) compare
-Core/Sota bindings, representation checks and holder continuity. The owner's later
-instruction permits this synthetic experiment; it selects no remaining production policy.
+**Owner decision, 2026-12-03.** This records the approved design rules for Q02
+within first-release standalone genesis. It builds on the logical separation
+confirmed on 2026-12-02. It is not acceptance of the whole ADR or permission to
+integrate into the working application, migrate databases or activate real mandates.
 
-**Owner decision, 2026-12-02: option A's identity principle only.**
+### Binding
 
-The founding collective and its mandate holder have distinct logical identities.
-The holder is explicitly bound to that collective. A representative acts for the
-holder, not in a personal capacity; even a sole founder may represent it only
-under explicit, bounded, time-limited and revocable authorization. Neither
-founding, membership, a technical identifier nor possession of a credential grants
-governing power. The holder cannot originate or expand its own mandate.
+- Select prototype option C's typed model with option A's Core-only release scope:
+  separate `HolderId` and one immutable `CollectiveRef.Core(CoreId)`. Use one
+  Genesis holder per Core and at most one current representative per holder. An ID,
+  membership or node role proves no authority. A holder is not a second collective.
+- `CollectiveRef.Sota(SotaId)`, dual or implicit bindings, inheritance across Cores,
+  re-binding, nested representation and merge/split are outside this scope. A
+  representative replacement or key rotation does not change holder, binding or
+  mandate. The holder does not originate or expand its powers.
 
-**Rationale:** distinguish the collective that is constituted, the holder that
-receives delegated powers, and the subject that represents the holder. Representation
-must not turn a bounded collective mandate into personal founder authority. Logical
-separation does not require a second founded collective or prescribe SQL tables.
+### Appointment, recall and evidence
 
-**Still a proposal under A:** for the proposed standalone scope, bind one founded
-collective to one domain Core membership container. A node, unit, domain Sota or
-SubjectRef.Core is not evidence of governing capacity. Nested representation still
-requires its own approved mapping and source checks.
+- **First appointment:** approve a separate decision by explicit affirmative consent
+  of all founders on the fixed roster under the founding agreement. A sole founder
+  signs separately in the constituent capacity. Founding consent is not an
+  appointment. The appointment takes effect no earlier than the valid mandate.
+- **Later appointment or recall:** require a decision by a body with the relevant
+  explicit, independently sourced and current competence under the agreement.
+  Verify its own electorate and decision rule; do not reuse the renewal threshold.
+  Neither the representative by office, a host administrator, nor historical
+  founders automatically obtain this competence. A source can withdraw its own
+  delegation, disabling affected powers, without gaining the right to choose a
+  successor. Existing-Core formalization without proven procedure remains Q03.
+- Record canonical signed evidence binding the decision kind, typed collective,
+  holder, agreement and mandate revisions, prior appointment, representative,
+  scope and finite term; verify signer identity, decision authority, applicable
+  electorate/quorum, source entitlement and current revocations. Scope and validity
+  cannot exceed the mandate or the applicable source. Signature verification alone
+  does not prove competence. Canonical wire format, operational trust and clock/
+  freshness parameters remain protocol work, not proven capabilities.
 
-**B:** reuse domain Core/Sota identities with explicit role bindings and equivalent
-validation. This can reduce storage changes but increases ambiguity at existing
-Authority consumers; merely renaming an ID is insufficient.
+### Replacement, pending commands and conflicts
 
-**Still open before implementation:** exact binding cardinalities and identifier
-mapping, evidence and lifecycle of representation, holder identity continuity
-on replacement, and the standalone scope. Affects Membership, Authority
-subject references, signed payloads and every root-consumer lookup. Neither option
-allows authority to be inferred from administrative IDs. Evidence: trace mapping
-discussion, constitutional V–VI; **GEN-01/04/16/23**.
+- Use one atomic transition against the expected predecessor for the authoritative
+  state. From the authorized cutover, the predecessor ceases to authorize new
+  effects and the successor has only the explicitly granted remaining powers.
+  There is no overlap or grace period. If recall or expiry leaves no valid successor,
+  the holder remains without a representative. Keep prior decisions and original
+  actor attribution in the audit record.
+- Bind every command to the authorizing appointment and exact mandate revision at
+  issuance. Revalidate that binding and current authority at the mutation/effect
+  boundary; same subject or key does not make an old command current. Unexecuted
+  effects from stale commands do not transfer. A successor must sign a new linked
+  command if still authorized. Keep finalized effects attributed to the original
+  actor; for an external effect already attempted with unknown outcome, reconcile
+  its status before any retry or replacement.
+- Exact redelivery must not create another transition or execution. Preserve rival
+  valid decisions and their causal references. If the applicable procedure cannot
+  establish one valid current appointment, deny disputed powers until a competent
+  independent decision resolves them. Neither timestamps, delivery order nor node
+  count supplies authority. Nodes without sufficient current evidence may draft
+  and retain evidence, but may not execute the affected delegated actions.
+
+The [test-only prototype](core-genesis-q02-prototype.md) is evidence of an isolated
+experiment. Synthetic tests may continue independently of Alpha. The decision
+sets the acceptance target, not a claim that the prototype already enforces it.
+Scope depends on Q01 and Q03–Q09 where those decisions apply.
 
 ## Q03 — first formal mandate in an existing Core
 
@@ -260,7 +291,7 @@ digest). The following is an **unfilled template**, not approval:
 |---|---|
 | Decision authority | Named responsible decision makers and basis for deciding this architecture/scope |
 | Revision | Exact package, ADR and source references reviewed |
-| Q02 | Owner confirmed A's logical identity separation on 2026-12-02; binding and representation details remain open |
+| Q02 | First-release binding, appointment, recall and cutover rules approved by the owner on 2026-12-03; protocol and integration evidence remain gated |
 | Q01, Q03–Q09 | **UNDECIDED** until selected/modified options and rationale are recorded |
 | Parameters | Recognition, bindings, electorate, durations, recall, freshness/clock, source validation, cutover and review/privacy rules |
 | Scope | Included founding/subject/representation cases; explicitly excluded legacy formalization and deferred decisions, if chosen |

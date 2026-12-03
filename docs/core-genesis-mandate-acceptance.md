@@ -4,8 +4,8 @@ Status: **PLANNED; no Genesis runtime tests implemented**. Date: 2026-11-28.
 Contract: proposed [ADR-032](adr/ADR-032-core-genesis-mandate.md).
 Rows depend on approved answers to [Q01–Q09](core-genesis-mandate-questions.md);
 they cannot convert an unresolved policy into a passing implementation claim.
-The Q02 identity principle confirmed on 2026-12-02 is reflected below; the rows
-remain planned and do not approve the remaining Q02 design or ADR-032.
+The owner-approved first-release Q02 rules of 2026-12-03 are reflected below.
+The rows remain planned; the Q02 decision neither certifies them nor accepts ADR-032.
 
 An owner-authorized [Q02 test-only prototype](core-genesis-q02-prototype.md) now has
 14 executable tests for identity separation and representation boundaries. These use
@@ -44,6 +44,18 @@ an explicitly defined separate audit contract, without labeling it acceptance.
 | GEN-22 | P10 exit concurrent with source withdrawal, renewal or settlement; refused export; retained obligations | Atomic scoped transitions; no grant resurrection, no erased obligations, no forced whole-collective exit. Additional multiparty policies require their own acceptance |
 | GEN-23 | P04/P05/P08/P09/P10 consumer holds cached authority while root source changes | Recheck current basis and dependencies in mutation transaction. A previously valid decision/invitation cannot bypass withdrawn or expired root. For acts on behalf of a holder, reject mismatched collective/holder binding or invalid representative authorization even if the actor founded the collective |
 | GEN-24 | Sensitive recognition evidence, private keys, raw personal data accidentally enter public audit or CI package | Bounded access and evidence references; synthetic fixtures only in tests. CI package contains approved artifacts/reports/hashes, never operational keys or databases |
+
+## Q02 isolated acceptance additions (planned)
+
+These are focused additions to existing GEN rows, not new certified rows. Keep all
+subjects, appointments, databases and effects synthetic; no runtime integration.
+
+| Existing row | Test obligation |
+|---|---|
+| GEN-01 / GEN-04 / GEN-16 | Require separate constituent appointment evidence; deny founder/admin or self-appointment without independently proven competence. Reject wrong typed bindings and sources. |
+| GEN-11 / GEN-23 | Bind a queued command to its issuance appointment. Replace the representative or reappoint the same subject, then reject the old command without a successful effect or receipt. A newly authorized linked command is distinct; exact redelivery is idempotent. |
+| GEN-14 / GEN-23 | Switch appointments atomically without overlap; recall without successor denies action. Replay conflicting decisions in both delivery orders and deny disputed execution; missing freshness also denies effects. |
+| GEN-21 / GEN-23 | Restore a snapshot before known recall, then verify the freshness gate prevents stale authorization. For an unknown external result, simulate reconciliation before retry; preserve original actor attribution. |
 
 ## Executable baseline, not Genesis certification
 

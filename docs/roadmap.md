@@ -12,8 +12,8 @@ tracks the integrated implementation and subsequent bounded increments.
 - Added an owner-authorized [Q02 test-only prototype](core-genesis-q02-prototype.md):
   distinct holder bound to a Core, externally reviewed representative appointment,
   finite scoped access, withdrawal and identity-preserving replacement. Fourteen
-  synthetic tests pass; Core/Sota alternatives and remaining policy choices are
-  documented. No production model, schema, migration or real mandate is changed.
+  synthetic baseline tests pass; the later Core-only typed binding decision defines
+  the next isolated test scope. No production model, schema, migration or real mandate is changed.
 
 - Recorded [cross-host P09 acceptance evidence status](p09-cross-host-acceptance.md):
   Alpha reports two physical hosts, two matching signed records and positions 2/2
@@ -206,18 +206,18 @@ schema 2 feature. Existing-Core root eligibility and final policy confirmation r
 open; no voting rule is implemented. [ADR-032](adr/ADR-032-core-genesis-mandate.md)
 now provides a **Proposed** decision, pinned constitutional/axiom trace and model
 compatibility review, 24 planned acceptance scenarios, migration/recovery/CI gates
-and [Q01–Q09 for separate discussion](core-genesis-mandate-questions.md).
+and [Q01–Q09 decision tracking](core-genesis-mandate-questions.md).
 The [decision package](core-genesis-mandate-decision-package.md) now provides options,
 recommendations and an approval-record template. Its recommended first scope is new
 standalone founding, with existing-Core formalization explicitly deferred only if
-approved. The owner confirmed Q02's identity-separation principle in `f61f756` and
-then authorized synthetic prototypes/tests. Remaining Q02 details and Q01/Q03–Q09
-are open; the next governance step is a scoped production decision informed by the
-prototype, followed by protocol specifications and full acceptance tests.
+approved. The owner confirmed Q02 identity separation in `f61f756` and on 2026-12-03 approved
+Core-only typed binding, explicit appointment and recall, and atomic cutover for
+standalone genesis. Isolated tests may proceed without Alpha. Q01/Q03–Q09 and
+applicable protocol and operational gates remain open for production integration.
 The Constitution source is itself an unadopted draft; neither its text nor schema 1
-is changed. Resolve subject recognition, collective/holder mapping, original capacity,
-current-Core electorate/cutover, withdrawal scope and offline freshness before the
-corresponding production integration, activation or migration. Independent node/P10 recovery proceeds above; multiparty
+is changed. Resolve subject recognition, excluded collective mappings if needed,
+original capacity, current-Core electorate, withdrawal scope and offline freshness
+before dependent production integration. Migration and real activation remain deferred. Independent node/P10 recovery proceeds above; multiparty
 settlement still needs its own policy. Independent P05 Mission existence/state work is
 implemented under [ADR-022](adr/ADR-022-active-mission-boundary.md), with source
 sections and six SQLite regressions. P07 validation/source review can proceed
