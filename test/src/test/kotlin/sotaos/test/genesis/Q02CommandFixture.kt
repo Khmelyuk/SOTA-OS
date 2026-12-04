@@ -18,7 +18,7 @@ internal class Q02CommandFixture(founderCount: Int = 1) {
     val review = Q02DecisionReview(founders, Q02Mandate(basis, frozen(setOf(read, write)), term))
     val ledger = Q02DecisionLedger(review)
     val signatures = Q02CommandSignatures()
-    val effects = Q02FakeEffects()
+    val effects = Q02FakeEffects(ledger, signatures)
     val runtime = Q02CommandRuntime(ledger, signatures, effects)
     val first: Q02Decision = Q02Decision("R1", Q02DecisionKind.FIRST, basis, null, actor,
         frozen(setOf(read)), Term(now, now.plusSeconds(60)))

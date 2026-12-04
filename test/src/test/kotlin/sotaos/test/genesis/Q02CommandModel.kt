@@ -50,46 +50,9 @@ internal enum class Q02Outcome { UNKNOWN, APPLIED, NOT_APPLIED }
 internal data class Q02Receipt(val original: String, val executed: Q02Command)
 internal data class Q02Attempt(val command: Q02Command, val outcome: Q02Outcome)
 
-/**
- * Fake external system AND retained attempt journal, outside the restored node snapshot.
- * No real side effects. Reconciliation reads the fake provider's own stored observation.
- * Production needs an independently reviewed durable intent/idempotency/reconciliation protocol.
- */
-internal class Q02FakeEffects {
-    private val attempts = mutableMapOf<String, Q02Attempt>()
-    private val observed = mutableMapOf<String, Boolean>()
-    private val receipts = mutableListOf<Q02Receipt>()
-    private val effects = mutableListOf<Q02Command>()
-    var calls = 0
-        private set
-    var loseResponse = false
-    var applyOnAttempt = true
-    val successful: List<Q02Receipt> get() = receipts.toList()
-    val applied: List<Q02Command> get() = effects.toList()
-
-    fun attempt(original: String, command: Q02Command): Q02Outcome {
-        val previous = attempts[original]
-        check(previous?.outcome != Q02Outcome.UNKNOWN) { "Reconcile unknown outcome before any retry" }
-        if (previous?.outcome == Q02Outcome.APPLIED) return Q02Outcome.APPLIED
-        // Intent is retained before invoking the fake external action.
-        attempts[original] = Q02Attempt(command, Q02Outcome.UNKNOWN)
-        calls++
-        observed[original] = applyOnAttempt
-        if (applyOnAttempt) effects.add(command)
-        return if (loseResponse) Q02Outcome.UNKNOWN else reconcile(original)
-    }
-
-    fun reconcile(original: String): Q02Outcome {
-        val attempt = checkNotNull(attempts[original])
-        if (attempt.outcome != Q02Outcome.UNKNOWN) return attempt.outcome
-        val result = if (checkNotNull(observed[original])) Q02Outcome.APPLIED else Q02Outcome.NOT_APPLIED
-        attempts[original] = attempt.copy(outcome = result)
-        if (result == Q02Outcome.APPLIED) receipts.add(Q02Receipt(original, attempt.command))
-        return result
-    }
-}
-
 internal data class Q02NodeSnapshot(val decisions: List<Q02Decision>, val version: Int)
+/** Returned only after the local check; still NOT permission to bypass the recipient check. */
+internal data class Q02PreparedCommand(val command: Q02Command, val original: String, val authorityVersion: Int)
 
 /** Single-threaded effect boundary; explicitly no SQL transaction/distributed atomicity claim. */
 internal class Q02CommandRuntime(
@@ -116,7 +79,10 @@ internal class Q02CommandRuntime(
         revalidated = false // Even an apparently current backup needs an external witness.
     }
 
-    fun execute(command: Q02Command, now: Instant, beforeBoundary: () -> Unit = {}): Q02Outcome {
+    fun execute(command: Q02Command, now: Instant, beforeBoundary: () -> Unit = {}): Q02Outcome =
+        deliver(prepare(command, now, beforeBoundary), now)
+
+    fun prepare(command: Q02Command, now: Instant, beforeBoundary: () -> Unit = {}): Q02PreparedCommand {
         signatures.verify(command)
         val original = signatures.original(command)
         beforeBoundary() // Deterministic test interleaving before the last authority check.
@@ -124,7 +90,9 @@ internal class Q02CommandRuntime(
         val appointment = ledger.current(local, now)
         check(command.basis == appointment.basis && command.appointmentId == appointment.id)
         check(command.actor == appointment.representative && command.capability in appointment.scope)
-        // No yield/callback between these checks and the simulated effect in this model.
-        return effects.attempt(original, command)
+        return Q02PreparedCommand(command, original, version)
     }
+
+    // Deliberately no repeated LOCAL check here: the recipient must reject stale dispatch.
+    fun deliver(prepared: Q02PreparedCommand, now: Instant): Q02Outcome = effects.attempt(prepared, now)
 }
