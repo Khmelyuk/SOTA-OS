@@ -6,6 +6,8 @@ import io.kotest.matchers.shouldBe
 import sotaos.domain.shared.CoreId
 
 class Q02PrototypeTest : FunSpec({
+    q02QueuedCommandTests()
+
     test("founder consent and administrator access cannot substitute for a reviewed appointment") {
         val f = Q02Fixture()
         for (actor in listOf(f.founder, f.administrator)) {
