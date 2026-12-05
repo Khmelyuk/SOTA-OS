@@ -112,7 +112,7 @@ private fun FunSpec.q02VisibilityFreshAuthorityTest() {
                 shouldThrow<IllegalStateException> { gate.execute(f.y, "attempt-y") }
                 f.data.ready(2).use { it.inspect() shouldBe A3State("R2", 1, 1, 1, 1, 2, 2) }
                 f.journal.lookup("attempt-y", f.y.digest()) shouldBe null
-                gate.read() shouldBe Q02VisibleRead.AwaitingReconciliation("attempt-y")
+                gate.read() shouldBe Q02VisibleRead.Confirmed(1, 1)
             }
         }
     }

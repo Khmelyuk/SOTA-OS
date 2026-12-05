@@ -4,105 +4,99 @@ import java.nio.file.Path
 import java.sql.Connection
 import java.sql.DriverManager
 
-/** Separate disposable file, opened afresh for every operation; no in-memory result cache on restart. */
-internal class Q02ResultJournal(val path: Path, initialize: Boolean = false) {
+/** One atomic INTENT -> RESULT/REFUSED transition; contradictions survive restart in a separate conflict table. */
+internal class Q02ResultJournal(
+    val path: Path,
+    initialize: Boolean = false,
+    private val verifyRefusal: (Q02NoEffectProof) -> Boolean = { false }
+) {
     init {
-        if (initialize) DriverManager.getConnection("jdbc:sqlite:$path").use { db ->
-            db.a3Sql("PRAGMA journal_mode=DELETE")
-            db.a3Sql("PRAGMA synchronous=FULL")
-            db.a3Sql("""CREATE TABLE attempts (
-                attempt TEXT PRIMARY KEY, digest TEXT NOT NULL, command_id TEXT NOT NULL UNIQUE,
-                operation_id TEXT NOT NULL UNIQUE, intent TEXT NOT NULL UNIQUE, resource TEXT NOT NULL,
-                status TEXT NOT NULL CHECK(status IN ('INTENT','RESULT')),
-                actor TEXT, appointment TEXT, value INTEGER, revision INTEGER,
-                CHECK((status='INTENT' AND actor IS NULL AND appointment IS NULL AND value IS NULL AND revision IS NULL)
-                   OR (status='RESULT' AND actor IS NOT NULL AND appointment IS NOT NULL
-                       AND value IS NOT NULL AND revision IS NOT NULL)))""")
-        }
+        if (initialize) DriverManager.getConnection("jdbc:sqlite:$path").use { initializeResultJournal(it) }
     }
 
-    fun reserve(attempt: String, command: A3Command, read: () -> A3State) = transaction { db ->
+    fun reserve(attempt: String, command: A3Command, generation: Long = 1, read: () -> A3State) = transaction { db ->
         val visibility = db.journalView(read)
         if (visibility is Q02VisibleRead.AwaitingReconciliation) throw Q02Unreconciled(visibility.attempt)
-        db.journalUpdate("INSERT INTO attempts VALUES (?,?,?,?,?,?,'INTENT',NULL,NULL,NULL,NULL)",
-            attempt, command.digest(), command.envelope.id, command.envelope.operationId,
-            command.intent, command.envelope.capability.resource)
+        db.journalUpdate("""INSERT INTO attempts(attempt,digest,generation,command_id,operation_id,intent,resource,status)
+            VALUES (?,?,?,?,?,?,?,'INTENT')""", attempt, command.digest(), generation, command.envelope.id,
+            command.envelope.operationId, command.intent, command.envelope.capability.resource)
     }
 
-    fun complete(attempt: String, result: Q02JournalResult, afterCommit: () -> Unit = {}) {
-        transaction { db ->
-            val previous = db.journalLookup(attempt, result.digest)
-            if (previous != null) {
-                check(previous == result) { "Conflicting journal result" }
-            } else {
-                val receipt = result.receipt
-                val count = db.journalUpdate("""UPDATE attempts SET status='RESULT',actor=?,appointment=?,value=?,revision=?
-                    WHERE attempt=? AND digest=? AND command_id=? AND operation_id=? AND intent=? AND resource=?
-                    AND status='INTENT'""", receipt.actor, receipt.appointment, receipt.value, receipt.revision,
-                    attempt, result.digest, receipt.commandId, receipt.operationId, result.intent, result.resource)
-                check(count == 1) { "Result does not match original intent" }
-            }
-        }
-        afterCommit() // Outside transaction: lost acknowledgement cannot roll back the recorded R.
+    fun complete(
+        attempt: String,
+        result: Q02JournalResult,
+        afterCommit: () -> Unit = {},
+        beforeCommit: () -> Unit = {}
+    ): Q02JournalResult {
+        val recorded = settle(Q02AttemptKey(attempt, result.digest, result.generation),
+            Q02AttemptDecision.Applied(result), beforeCommit) as Q02AttemptDecision.Applied
+        afterCommit()
+        return recorded.result
     }
 
-    fun lookup(attempt: String, digest: String): Q02JournalResult? = transaction { it.journalLookup(attempt, digest) }
+    fun refuse(
+        proof: Q02NoEffectProof,
+        afterCommit: () -> Unit = {},
+        beforeCommit: () -> Unit = {}
+    ): Q02NoEffectProof {
+        check(verifyRefusal(proof)) { "No authoritative rollback/closure proof for this attempt and generation" }
+        val recorded = settle(proof.key, Q02AttemptDecision.Refused(proof), beforeCommit) as Q02AttemptDecision.Refused
+        afterCommit()
+        return recorded.proof
+    }
 
-    // Hold the journal write order throughout the state read: no new I can race between guard and observation.
+    // Compatibility observation used by earlier tests: absence of a success result is NOT a negative decision.
+    fun lookup(attempt: String, digest: String): Q02JournalResult? =
+        (find(attempt, digest) as? Q02AttemptDecision.Applied)?.result
+
+    fun find(attempt: String, digest: String): Q02AttemptDecision? = transaction { it.journalFind(attempt, digest) }
+
     fun visible(read: () -> A3State): Q02VisibleRead = transaction { it.journalView(read) }
 
+    private fun settle(
+        key: Q02AttemptKey,
+        next: Q02AttemptDecision,
+        beforeCommit: () -> Unit
+    ): Q02AttemptDecision {
+        val transition = transaction { db ->
+            val previous = checkNotNull(db.journalFind(key.attempt, key.digest)) { "Missing original intent" }
+            check(previous.generation() == key.generation) { "Generation mismatch" }
+            val contradictory = previous !is Q02AttemptDecision.Pending && previous != next
+            when {
+                previous is Q02AttemptDecision.Pending -> db.journalStore(key, next)
+                contradictory -> db.journalUpdate("INSERT INTO conflicts VALUES (?,?)", key.attempt, next.toString())
+            }
+            beforeCommit()
+            contradictory to if (previous is Q02AttemptDecision.Pending) next else previous
+        }
+        // Throw AFTER the conflict marker commits, so a retry/restart cannot silently discard the contradiction.
+        if (transition.first) throw Q02JournalConflict(key.attempt)
+        return transition.second
+    }
+
     private fun <T> transaction(block: (Connection) -> T): T = a4Connection(path).use { db ->
-        db.a3Sql("BEGIN IMMEDIATE")
-        try {
-            val result = block(db)
-            db.a3Sql("COMMIT")
-            result
-        } catch (failure: Throwable) {
-            runCatching { db.a3Sql("ROLLBACK") }.exceptionOrNull()?.let { failure.addSuppressed(it) }
-            throw failure
-        }
+        db.a3Transaction(A3Hooks()) { block(db) }
     }
 }
 
-private fun Connection.journalView(read: () -> A3State): Q02VisibleRead {
-    val pending = journalPending()
-    if (pending != null) return Q02VisibleRead.AwaitingReconciliation(pending)
-    val head = journalHead()
-    val state = read()
-    return if (state.value == head.second && state.resourceRevision == head.third)
-        Q02VisibleRead.Confirmed(state.value, state.resourceRevision)
-    else Q02VisibleRead.AwaitingReconciliation(head.first) // Complete R cannot certify an older local file.
+private fun initializeResultJournal(db: Connection) {
+    db.a3Sql("PRAGMA journal_mode=DELETE")
+    db.a3Sql("PRAGMA synchronous=FULL")
+    db.a3Sql("""CREATE TABLE attempts (
+        attempt TEXT PRIMARY KEY, digest TEXT NOT NULL, generation INTEGER NOT NULL,
+        command_id TEXT NOT NULL UNIQUE, operation_id TEXT NOT NULL UNIQUE, intent TEXT NOT NULL UNIQUE,
+        resource TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('INTENT','RESULT','REFUSED')),
+        actor TEXT, appointment TEXT, value INTEGER, revision INTEGER, proof_store TEXT, barrier TEXT,
+        CHECK((status='INTENT' AND actor IS NULL AND appointment IS NULL AND value IS NULL AND revision IS NULL
+               AND proof_store IS NULL AND barrier IS NULL)
+           OR (status='RESULT' AND actor IS NOT NULL AND appointment IS NOT NULL AND value IS NOT NULL
+               AND revision IS NOT NULL AND proof_store IS NULL AND barrier IS NULL)
+           OR (status='REFUSED' AND actor IS NULL AND appointment IS NULL AND value IS NULL AND revision IS NULL
+               AND proof_store IS NOT NULL AND barrier IS NOT NULL)))""")
+    db.a3Sql("CREATE TABLE conflicts (attempt TEXT NOT NULL REFERENCES attempts(attempt), proposed TEXT NOT NULL)")
+    db.a3Sql("""CREATE TRIGGER terminal_immutable BEFORE UPDATE ON attempts WHEN OLD.status!='INTENT'
+        BEGIN SELECT RAISE(ABORT,'Terminal result is immutable'); END""")
+    db.a3Sql("""CREATE TRIGGER binding_immutable BEFORE UPDATE OF
+        attempt,digest,generation,command_id,operation_id,intent,resource ON attempts
+        BEGIN SELECT RAISE(ABORT,'Attempt binding is immutable'); END""")
 }
-
-private fun Connection.journalPending(): String? = createStatement().use { statement ->
-    statement.executeQuery("SELECT attempt FROM attempts WHERE status='INTENT' LIMIT 1").use { row ->
-        if (row.next()) row.getString(1) else null
-    }
-}
-
-private fun Connection.journalHead(): Triple<String, Long, Long> = createStatement().use { statement ->
-    statement.executeQuery("SELECT attempt,value,revision FROM attempts WHERE status='RESULT' " +
-        "ORDER BY revision DESC LIMIT 1").use { row ->
-        if (row.next()) Triple(row.getString(1), row.getLong(2), row.getLong(3))
-        else Triple("fixture-baseline", 0L, 0L) // Explicit trusted zero-counter baseline, not production evidence.
-    }
-}
-
-private fun Connection.journalUpdate(sql: String, vararg values: Any): Int = prepareStatement(sql).use { statement ->
-    values.forEachIndexed { index, value -> statement.setObject(index + 1, value) }
-    statement.executeUpdate()
-}
-
-private fun Connection.journalLookup(attempt: String, digest: String): Q02JournalResult? =
-    prepareStatement("SELECT * FROM attempts WHERE attempt=?").use { statement ->
-        statement.setString(1, attempt)
-        statement.executeQuery().use { row ->
-            check(row.next()) { "Attempt not found; absence is not proof of nonexecution" }
-            check(row.getString("digest") == digest) { "Attempt digest mismatch" }
-            if (row.getString("status") == "INTENT") null else Q02JournalResult(
-                digest, row.getString("intent"), row.getString("resource"),
-                A3Receipt(row.getString("command_id"), row.getString("operation_id"), row.getString("actor"),
-                    row.getString("appointment"), row.getLong("value"), row.getLong("revision"))
-            )
-        }
-    }

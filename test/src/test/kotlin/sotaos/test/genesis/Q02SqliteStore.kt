@@ -5,6 +5,7 @@ import java.sql.Connection
 /** Local option-A rehearsal only. All final state reads and writes follow BEGIN IMMEDIATE. */
 internal class Q02SqliteStore(private val db: Connection, private val trust: A3Trust) : AutoCloseable {
     private val sql = Q02SqliteQueries(db)
+    private val authority = Q02WriteAuthority(db)
     private var revalidated = false
     val closed: Boolean get() = db.isClosed
 
@@ -18,7 +19,18 @@ internal class Q02SqliteStore(private val db: Connection, private val trust: A3T
         revalidated = true
     }
 
-    fun execute(command: A3Command, hooks: A3Hooks = A3Hooks()): A3Receipt = db.a3Transaction(hooks) {
+    fun registerAttempt(key: Q02AttemptKey, command: A3Command) { authority.register(key, command) }
+
+    fun execute(command: A3Command, hooks: A3Hooks = A3Hooks(), attempt: Q02AttemptKey? = null): A3Receipt =
+        db.a3Transaction(hooks.copy(afterBegin = {
+            attempt?.let {
+                check(it.digest == command.digest()) { "Attempt command binding mismatch" }
+                authority.requireOpen(it)
+            }
+            hooks.afterBegin()
+        }), afterRollback = { failure ->
+            if (attempt != null) throw Q02VerifiedRefusal(authority.sealRollback(attempt, command), failure)
+        }) {
         check(revalidated) { "Recovery gate closed" }
         trust.verify(command)
         val existing = sql.find(command)
@@ -66,7 +78,11 @@ internal class Q02SqliteStore(private val db: Connection, private val trust: A3T
 }
 
 /** Raw SQL transaction control: JDBC autoCommit is not used as a substitute for write ordering. */
-private fun <T> Connection.a3Transaction(hooks: A3Hooks, action: () -> T): T {
+internal fun <T> Connection.a3Transaction(
+    hooks: A3Hooks,
+    afterRollback: (Throwable) -> Unit = {},
+    action: () -> T
+): T {
     check(!isClosed) { "Store unavailable" }
     a3Sql("BEGIN IMMEDIATE") // SQLITE_BUSY here means no transaction began; do not auto-retry.
     var committing = false
@@ -93,6 +109,7 @@ private fun <T> Connection.a3Transaction(hooks: A3Hooks, action: () -> T): T {
             close()
             throw A3CommitUnknown(failure)
         }
+        afterRollback(failure) // Only reached after a successful explicit ROLLBACK and no attempted COMMIT.
         throw failure
     }
 }
