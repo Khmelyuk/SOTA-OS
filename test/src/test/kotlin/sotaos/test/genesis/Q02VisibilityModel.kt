@@ -29,7 +29,8 @@ internal class Q02VisibilityGateway(
     private val store: Q02SqliteStore,
     private val journal: Q02ResultJournal,
     private val trust: A3Trust,
-    private val generation: Long = 1
+    private val generation: Long = 1,
+    private val reconciler: Q02RefusalReconciler? = null
 ) : AutoCloseable {
     fun read(): Q02VisibleRead {
         check(trust.mayReadReceipts) { "No current read permission" }
@@ -95,6 +96,39 @@ internal class Q02VisibilityGateway(
                 replay(decision)
                 Q02RecoveredReceipt.Refused(decision.proof)
             }
+        }
+    }
+
+    fun reconcileRefusal(
+        command: A3Command,
+        attempt: String,
+        afterProofRead: () -> Unit = {},
+        afterJournalCommit: () -> Unit = {}
+    ): Q02RecoveredReceipt {
+        val recovery = checkNotNull(reconciler) { "No configured reconciliation authority" }
+        recovery.authorize() // Current read permission alone never authorizes journal mutation.
+        check(trust.mayReadReceipts) { "No current outcome-read permission" }
+        return when (val prior = journal.find(attempt, command.digest())) {
+            null -> Q02RecoveredReceipt.Unknown(attempt)
+            is Q02AttemptDecision.Pending -> reconcilePending(command, prior.key, recovery,
+                afterProofRead, afterJournalCommit)
+            else -> recover(attempt, command.digest())
+        }
+    }
+
+    private fun reconcilePending(
+        command: A3Command,
+        key: Q02AttemptKey,
+        recovery: Q02RefusalReconciler,
+        afterProofRead: () -> Unit,
+        afterJournalCommit: () -> Unit
+    ): Q02RecoveredReceipt {
+        val unknown = Q02RecoveredReceipt.Unknown(key.attempt)
+        val proof = recovery.reconstruct(key, command) ?: return unknown
+        afterProofRead()
+        return if (recovery.reconstruct(key, command) != proof) unknown else {
+            journal.refuse(proof, afterJournalCommit) // Rechecks the exact barrier; atomic INTENT transition.
+            recover(key.attempt, key.digest)
         }
     }
 

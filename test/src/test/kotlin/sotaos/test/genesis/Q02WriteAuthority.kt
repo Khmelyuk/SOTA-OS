@@ -35,8 +35,10 @@ internal class Q02WriteAuthority(private val db: Connection) {
     fun verifies(proof: Q02NoEffectProof): Boolean {
         val key = proof.key
         return db.prepareStatement("""SELECT count(*) FROM write_attempts,executor WHERE attempt=? AND digest=?
-            AND write_attempts.generation=? AND status='CLOSED' AND barrier=? AND store_id=?""").use { statement ->
-            listOf(key.attempt, key.digest, key.generation, proof.barrier, proof.storeId).forEachIndexed { i, v ->
+            AND write_attempts.generation=? AND status='CLOSED' AND barrier=? AND store_id=?
+            AND executor.generation=? AND length(trim(barrier))>0""").use { statement ->
+            listOf(key.attempt, key.digest, key.generation, proof.barrier, proof.storeId, key.generation)
+                .forEachIndexed { i, v ->
                 statement.setObject(i + 1, v)
             }
             statement.executeQuery().use { row -> check(row.next()); row.getInt(1) == 1 }
