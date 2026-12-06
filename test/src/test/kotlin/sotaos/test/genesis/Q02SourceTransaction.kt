@@ -38,6 +38,11 @@ internal class Q02SourceTransaction private constructor(private val db: Connecti
         return receipt // Staged data only: the caller cannot publish it before run() confirms COMMIT.
     }
 
+    fun reconstruct(command: A3Command, key: Q02AttemptKey): Q02SourceOutcome? {
+        requireOwner()
+        return db.sourceOutcome(command, key)
+    }
+
     private fun requireOwner() { check(Thread.currentThread() === owner && active) { "Inactive or foreign S scope" } }
 
     companion object {

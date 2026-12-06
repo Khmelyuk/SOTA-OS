@@ -55,6 +55,19 @@ internal class Q02ResultJournal(
         return recorded.proof
     }
 
+    /** Recovery-only entry: caller supplies reconstructed S data and mandatory authorization in this W transaction. */
+    fun recoverVerified(
+        key: Q02AttemptKey,
+        outcome: Q02AttemptDecision,
+        afterCommit: () -> Unit,
+        authorize: (Connection) -> Unit
+    ): Q02AttemptDecision {
+        check(outcome !is Q02AttemptDecision.Pending)
+        val recorded = settle(key, outcome, {}, authorize)
+        afterCommit()
+        return recorded
+    }
+
     // Compatibility observation used by earlier tests: absence of a success result is NOT a negative decision.
     fun lookup(attempt: String, digest: String): Q02JournalResult? =
         (find(attempt, digest) as? Q02AttemptDecision.Applied)?.result

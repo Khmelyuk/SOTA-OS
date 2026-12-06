@@ -25,6 +25,10 @@ class Q02PrototypeTest : FunSpec({
     q02SourceReadOrderTests()
     q02SourceBusyTests()
     q02SourceOwnershipTests()
+    q02OutcomeRecoveryTests()
+    q02OutcomeUnknownTests()
+    q02OutcomeRightsTests()
+    q02OutcomeEdgeTests()
 
     test("founder consent and administrator access cannot substitute for a reviewed appointment") {
         val f = Q02Fixture()
