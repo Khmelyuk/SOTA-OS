@@ -8,7 +8,8 @@ internal data class Q02WRequest(val actor: String)
 internal class Q02WAuthority(private val db: Connection) {
     fun revoke(trust: Q02JournalTrust) = trust.transaction(db) {
         val profile = trust.profile
-        check(profile !is Q02JournalProfile.Protected || profile.witness !is Q02DurableWitness) {
+        val witness = (profile as? Q02JournalProfile.Protected)?.witness
+        check(witness !is Q02DurableWitness && witness !is Q02ReplayArchive) {
             "Durable profile requires independent revocation intent before W mutation"
         }
         check(db.journalUpdate("UPDATE w_grants SET revoked=1 WHERE id='grant-1' AND revoked=0") == 1)
