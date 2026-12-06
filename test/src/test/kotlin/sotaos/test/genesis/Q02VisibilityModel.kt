@@ -83,10 +83,10 @@ internal class Q02VisibilityGateway(
         return Q02AttemptDecision.Applied(journal.complete(key.attempt, result, afterJournalCommit))
     }
 
-    fun recover(attempt: String, digest: String): Q02RecoveredReceipt {
+    fun recover(attempt: String, digest: String): Q02RecoveredReceipt = try {
         check(trust.mayReadReceipts) { "No current receipt-read permission" }
         val decision = checkNotNull(journal.find(attempt, digest)) { "Unknown attempt is not nonexecution proof" }
-        return when (decision) {
+        when (decision) {
             is Q02AttemptDecision.Pending -> Q02RecoveredReceipt.Unknown(attempt)
             is Q02AttemptDecision.Applied -> {
                 replay(decision)
@@ -97,6 +97,8 @@ internal class Q02VisibilityGateway(
                 Q02RecoveredReceipt.Refused(decision.proof)
             }
         }
+    } catch (_: Q02JournalUnknown) {
+        Q02RecoveredReceipt.Unknown(attempt)
     }
 
     fun reconcileRefusal(
@@ -104,16 +106,18 @@ internal class Q02VisibilityGateway(
         attempt: String,
         afterProofRead: () -> Unit = {},
         afterJournalCommit: () -> Unit = {}
-    ): Q02RecoveredReceipt {
+    ): Q02RecoveredReceipt = try {
         val recovery = checkNotNull(reconciler) { "No configured reconciliation authority" }
         recovery.authorize() // Current read permission alone never authorizes journal mutation.
         check(trust.mayReadReceipts) { "No current outcome-read permission" }
-        return when (val prior = journal.find(attempt, command.digest())) {
+        when (val prior = journal.find(attempt, command.digest())) {
             null -> Q02RecoveredReceipt.Unknown(attempt)
             is Q02AttemptDecision.Pending -> reconcilePending(command, prior.key, recovery,
                 afterProofRead, afterJournalCommit)
             else -> recover(attempt, command.digest())
         }
+    } catch (_: Q02JournalUnknown) {
+        Q02RecoveredReceipt.Unknown(attempt)
     }
 
     private fun reconcilePending(

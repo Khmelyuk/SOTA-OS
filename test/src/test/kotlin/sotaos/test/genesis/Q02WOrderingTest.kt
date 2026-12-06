@@ -68,11 +68,14 @@ private fun FunSpec.q02WFinalizationFirstTest() {
                 }.use { worker ->
                     worker.awaitBoundary() // Finalizer has validated inside W and still owns its write transaction.
                     revoker.a3Text("SELECT status FROM attempts") shouldBe "INTENT"
-                    shouldThrow<SQLException> { Q02WAuthority(revoker).revoke() }.errorCode shouldBe 5
+                    shouldThrow<SQLException> {
+                        Q02WAuthority(revoker).revoke(f.visibility.journalTrust)
+                    }.errorCode shouldBe 5
                     revoker.a3Number("SELECT revoked FROM w_grants") shouldBe 0L
                     worker.resume()
                     worker.result.get(30, TimeUnit.SECONDS) shouldBe Q02RecoveredReceipt.Refused(f.proof)
-                    Q02WAuthority(revoker).revoke() // Explicit caller retry, only after finalization COMMIT.
+                    // Explicit caller retry, only after finalization COMMIT.
+                    Q02WAuthority(revoker).revoke(f.visibility.journalTrust)
                     revoker.a3Number("SELECT revoked FROM w_grants") shouldBe 1L
                 }
             }

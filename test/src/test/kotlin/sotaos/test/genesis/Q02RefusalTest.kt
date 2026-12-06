@@ -82,7 +82,7 @@ private fun FunSpec.q02RefusalR1FirstTest() {
                 // No genuine proof can be issued for an applied attempt.
                 shouldThrow<IllegalStateException> { f.journal.refuse(contrary) }
                 // Explicit synthetic source equivocation, solely to exercise conflicting authenticated outcomes.
-                val equivocating = Q02ResultJournal(f.journal.path, verifyRefusal = { true })
+                val equivocating = Q02ResultJournal(f.journal.path, f.journalTrust, verifyRefusal = { true })
                 shouldThrow<Q02JournalConflict> { equivocating.refuse(contrary) }
                 a4Connection(f.journal.path).use { db ->
                     db.a3Text("SELECT status FROM attempts") shouldBe "RESULT"
@@ -119,7 +119,7 @@ private fun FunSpec.q02RefusalAtomicConflictTest() {
                 f.journal.refuse(certified, beforeCommit = {
                     a4Connection(f.journal.path).use { it.a3Text("SELECT status FROM attempts") shouldBe "INTENT" }
                     shouldThrow<SQLException> {
-                        Q02ResultJournal(f.journal.path).complete("attempt-x", f.xResult)
+                        Q02ResultJournal(f.journal.path, f.journalTrust).complete("attempt-x", f.xResult)
                     }.errorCode shouldBe 5
                 })
                 // Exact repeat returns the stored decision without UPDATE on the immutable terminal row.

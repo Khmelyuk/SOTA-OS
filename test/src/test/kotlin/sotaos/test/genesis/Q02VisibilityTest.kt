@@ -84,7 +84,7 @@ private fun FunSpec.q02VisibilityAckTest() {
                 }
             }
             success shouldBe null
-            Q02ResultJournal(f.journal.path).lookup("attempt-x", f.x.digest()) shouldBe f.xResult
+            Q02ResultJournal(f.journal.path, f.journalTrust).lookup("attempt-x", f.x.digest()) shouldBe f.xResult
             f.gateway(1).use { restarted ->
                 shouldThrow<IllegalStateException> { restarted.recover("attempt-x", f.y.digest()) }
                 shouldThrow<IllegalStateException> { restarted.recover("unknown-attempt", f.x.digest()) }

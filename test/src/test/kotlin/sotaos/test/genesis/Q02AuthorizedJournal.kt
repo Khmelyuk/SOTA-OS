@@ -16,18 +16,18 @@ internal class Q02AuthorizedJournal(private val journal: Q02ResultJournal) {
         afterGatewayCheck()
         Q02RecoveredReceipt.Refused(journal.refuse(proof, request = Q02WRequest(actor),
             afterAuthorization = afterWValidation))
+    } catch (_: Q02JournalUnknown) {
+        Q02RecoveredReceipt.Unknown(proof.key.attempt)
     } catch (_: Q02Unreconciled) {
         Q02RecoveredReceipt.Unknown(proof.key.attempt)
     }
 
-    fun revoke() = a4Connection(journal.path).use { Q02WAuthority(it).revoke() }
+    fun revoke() = a4Connection(journal.path).use { Q02WAuthority(it).revoke(journal.trust) }
 
     fun outcome(proof: Q02NoEffectProof): Q02AttemptDecision? = transaction { db ->
         check(db.a3Number("SELECT may_read FROM w_state") == 1L) { "No independent current read permission" }
         db.journalFind(proof.key.attempt, proof.key.digest)
     }
 
-    private fun <T> transaction(action: (Connection) -> T): T = a4Connection(journal.path).use { db ->
-        db.a3Transaction(A3Hooks()) { action(db) }
-    }
+    private fun <T> transaction(action: (Connection) -> T): T = journal.transaction(action)
 }

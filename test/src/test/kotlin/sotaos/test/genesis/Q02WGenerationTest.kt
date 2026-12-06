@@ -52,10 +52,8 @@ internal fun FunSpec.q02WGenerationTests() {
 private fun Q02WFixture.advanceGeneration() {
     // Quiescent fixture transition, not an atomic network protocol or physical fencing proof.
     // W advances first: any incomplete transition fails closed. No proof transfer is recorded or implemented.
-    a4Connection(visibility.journal.path).use { db ->
-        db.a3Transaction(A3Hooks()) {
-            check(db.journalUpdate("UPDATE w_state SET generation=2 WHERE generation=1") == 1)
-        }
+    visibility.journal.transaction { db ->
+        check(db.journalUpdate("UPDATE w_state SET generation=2 WHERE generation=1") == 1)
     }
     a4Connection(visibility.data.path).use { db ->
         db.a3Transaction(A3Hooks()) {

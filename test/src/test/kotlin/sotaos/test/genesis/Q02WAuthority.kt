@@ -6,7 +6,7 @@ internal data class Q02WRequest(val actor: String)
 
 /** Synthetic enrolled issuer and clock in W; no real A2 competency, signature or wall-clock implementation. */
 internal class Q02WAuthority(private val db: Connection) {
-    fun revoke() = db.a3Transaction(A3Hooks()) {
+    fun revoke(trust: Q02JournalTrust) = trust.transaction(db) {
         check(db.journalUpdate("UPDATE w_grants SET revoked=1 WHERE id='grant-1' AND revoked=0") == 1)
     }
 
@@ -44,15 +44,5 @@ internal fun Connection.initializeWAuthority(proof: Q02NoEffectProof) {
         journalUpdate("INSERT INTO w_grants VALUES " +
             "('grant-1','reviewed-issuer','reconciler',?,?,?,?,'finalize-refusal',0,60,0)",
             proof.storeId, proof.key.attempt, proof.key.digest, proof.key.generation)
-    }
-}
-
-/** Earlier models have no W policy. Once installed, this endpoint cannot omit or supply its own permission check. */
-internal fun Connection.authorizeWRefusal(proof: Q02NoEffectProof, request: Q02WRequest?) {
-    val protected = a3Number("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='w_state'") == 1L
-    if (protected) {
-        Q02WAuthority(this).verify(proof, checkNotNull(request) { "Explicit W request required" }.actor)
-    } else {
-        check(request == null) { "W authority unavailable" }
     }
 }

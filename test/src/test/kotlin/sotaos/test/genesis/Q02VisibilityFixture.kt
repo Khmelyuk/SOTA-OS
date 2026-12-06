@@ -4,6 +4,7 @@ import java.nio.file.Files
 
 internal class Q02VisibilityFixture : AutoCloseable {
     val data = Q02SqliteFixture()
+    val journalTrust = Q02JournalTrust(Q02JournalProfile.Legacy) // Explicit selection for earlier models.
     init { initializeWriteAuthority(data.path) }
     // Pinned before any attempt or restore. Freshness and the separate capability remain synthetic inputs.
     val recoverySource = a4Connection(data.path).use {
@@ -11,7 +12,7 @@ internal class Q02VisibilityFixture : AutoCloseable {
     }
     val recoveryAccess = Q02RecoveryAccess()
     private val journalDirectory = Files.createTempDirectory("sota-q02-results-")
-    val journal = Q02ResultJournal(journalDirectory.resolve("results.sqlite"), true, ::verifyRefusal)
+    val journal = Q02ResultJournal(journalDirectory.resolve("results.sqlite"), journalTrust, true, ::verifyRefusal)
     val x = data.command
     val y = data.sign(x.copy(envelope = x.envelope.copy(id = "command-y", operationId = "operation-y"),
         intent = "intent-y", expectedRevision = 1))
@@ -20,7 +21,8 @@ internal class Q02VisibilityFixture : AutoCloseable {
 
     fun gateway(checkpoint: Long = 0): Q02VisibilityGateway =
         // A3's checkpoint/clock/signature assumptions stay synthetic; the outer visibility gate is additional.
-        Q02VisibilityGateway(data.ready(checkpoint), Q02ResultJournal(journal.path, verifyRefusal = ::verifyRefusal),
+        Q02VisibilityGateway(data.ready(checkpoint),
+            Q02ResultJournal(journal.path, journalTrust, verifyRefusal = ::verifyRefusal),
             data.trust, reconciler = Q02RefusalReconciler(data.path, recoverySource, recoveryAccess))
 
     fun verifyRefusal(proof: Q02NoEffectProof): Boolean = a4Connection(data.path).use {

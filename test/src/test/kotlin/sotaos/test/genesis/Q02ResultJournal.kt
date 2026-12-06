@@ -3,15 +3,20 @@ package sotaos.test.genesis
 import java.nio.file.Path
 import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.SQLException
 
 /** One atomic INTENT -> RESULT/REFUSED transition; contradictions survive restart in a separate conflict table. */
 internal class Q02ResultJournal(
     val path: Path,
+    val trust: Q02JournalTrust,
     initialize: Boolean = false,
     private val verifyRefusal: (Q02NoEffectProof) -> Boolean = { false }
 ) {
     init {
-        if (initialize) DriverManager.getConnection("jdbc:sqlite:$path").use { initializeResultJournal(it) }
+        if (initialize) {
+            check(trust.profile == Q02JournalProfile.Legacy) { "Protected opens cannot initialize empty history" }
+            DriverManager.getConnection("jdbc:sqlite:$path").use { initializeResultJournal(it) }
+        }
     }
 
     fun reserve(attempt: String, command: A3Command, generation: Long = 1, read: () -> A3State) = transaction { db ->
@@ -43,7 +48,7 @@ internal class Q02ResultJournal(
     ): Q02NoEffectProof {
         if (!verifyRefusal(proof)) throw Q02Unreconciled(proof.key.attempt)
         val recorded = settle(proof.key, Q02AttemptDecision.Refused(proof), beforeCommit) { db ->
-            db.authorizeWRefusal(proof, request)
+            trust.authorizeRefusal(db, proof, request)
             afterAuthorization()
         } as Q02AttemptDecision.Refused
         afterCommit()
@@ -56,7 +61,11 @@ internal class Q02ResultJournal(
 
     fun find(attempt: String, digest: String): Q02AttemptDecision? = transaction { it.journalFind(attempt, digest) }
 
-    fun visible(read: () -> A3State): Q02VisibleRead = transaction { it.journalView(read) }
+    fun visible(read: () -> A3State): Q02VisibleRead = try {
+        transaction { it.journalView(read) }
+    } catch (_: Q02JournalUnknown) {
+        Q02VisibleRead.AwaitingReconciliation("w-history")
+    }
 
     private fun settle(
         key: Q02AttemptKey,
@@ -81,8 +90,11 @@ internal class Q02ResultJournal(
         return transition.second
     }
 
-    private fun <T> transaction(block: (Connection) -> T): T = a4Connection(path).use { db ->
-        db.a3Transaction(A3Hooks()) { block(db) }
+    internal fun <T> transaction(block: (Connection) -> T): T = try {
+        a4Connection(path).use { db -> trust.transaction(db, block) }
+    } catch (failure: SQLException) {
+        if (trust.profile == Q02JournalProfile.Legacy || failure.errorCode == 5) throw failure
+        throw Q02JournalUnknown() // mode=rw never creates a missing journal.
     }
 }
 
