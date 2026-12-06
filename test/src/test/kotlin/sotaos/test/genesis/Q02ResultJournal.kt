@@ -37,10 +37,15 @@ internal class Q02ResultJournal(
     fun refuse(
         proof: Q02NoEffectProof,
         afterCommit: () -> Unit = {},
-        beforeCommit: () -> Unit = {}
+        beforeCommit: () -> Unit = {},
+        request: Q02WRequest? = null,
+        afterAuthorization: () -> Unit = {}
     ): Q02NoEffectProof {
-        check(verifyRefusal(proof)) { "No authoritative rollback/closure proof for this attempt and generation" }
-        val recorded = settle(proof.key, Q02AttemptDecision.Refused(proof), beforeCommit) as Q02AttemptDecision.Refused
+        if (!verifyRefusal(proof)) throw Q02Unreconciled(proof.key.attempt)
+        val recorded = settle(proof.key, Q02AttemptDecision.Refused(proof), beforeCommit) { db ->
+            db.authorizeWRefusal(proof, request)
+            afterAuthorization()
+        } as Q02AttemptDecision.Refused
         afterCommit()
         return recorded.proof
     }
@@ -56,12 +61,14 @@ internal class Q02ResultJournal(
     private fun settle(
         key: Q02AttemptKey,
         next: Q02AttemptDecision,
-        beforeCommit: () -> Unit
+        beforeCommit: () -> Unit,
+        authorizeInTransaction: (Connection) -> Unit = {}
     ): Q02AttemptDecision {
         val transition = transaction { db ->
             val previous = checkNotNull(db.journalFind(key.attempt, key.digest)) { "Missing original intent" }
             check(previous.generation() == key.generation) { "Generation mismatch" }
             val contradictory = previous !is Q02AttemptDecision.Pending && previous != next
+            authorizeInTransaction(db) // W admission and revocation share this BEGIN IMMEDIATE with the outcome.
             when {
                 previous is Q02AttemptDecision.Pending -> db.journalStore(key, next)
                 contradictory -> db.journalUpdate("INSERT INTO conflicts VALUES (?,?)", key.attempt, next.toString())
