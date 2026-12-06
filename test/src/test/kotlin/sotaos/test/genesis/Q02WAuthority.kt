@@ -7,6 +7,10 @@ internal data class Q02WRequest(val actor: String)
 /** Synthetic enrolled issuer and clock in W; no real A2 competency, signature or wall-clock implementation. */
 internal class Q02WAuthority(private val db: Connection) {
     fun revoke(trust: Q02JournalTrust) = trust.transaction(db) {
+        val profile = trust.profile
+        check(profile !is Q02JournalProfile.Protected || profile.witness !is Q02DurableWitness) {
+            "Durable profile requires independent revocation intent before W mutation"
+        }
         check(db.journalUpdate("UPDATE w_grants SET revoked=1 WHERE id='grant-1' AND revoked=0") == 1)
     }
 
@@ -40,9 +44,10 @@ internal fun Connection.initializeWAuthority(proof: Q02NoEffectProof) {
         a3Sql("""CREATE TABLE w_grants (id TEXT PRIMARY KEY, issuer TEXT NOT NULL REFERENCES w_issuers(id),
             actor TEXT NOT NULL, store_id TEXT NOT NULL, attempt TEXT NOT NULL, digest TEXT NOT NULL,
             generation INTEGER NOT NULL, action TEXT NOT NULL, valid_from INTEGER NOT NULL,
-            valid_until INTEGER NOT NULL, revoked INTEGER NOT NULL)""")
+            valid_until INTEGER NOT NULL, revoked INTEGER NOT NULL, version INTEGER NOT NULL)""")
         journalUpdate("INSERT INTO w_grants VALUES " +
-            "('grant-1','reviewed-issuer','reconciler',?,?,?,?,'finalize-refusal',0,60,0)",
+            "('grant-1','reviewed-issuer','reconciler',?,?,?,?,'finalize-refusal',0,60,0,1)",
             proof.storeId, proof.key.attempt, proof.key.digest, proof.key.generation)
+        a3Sql("CREATE TABLE w_revocations (id TEXT PRIMARY KEY, binding TEXT NOT NULL)")
     }
 }

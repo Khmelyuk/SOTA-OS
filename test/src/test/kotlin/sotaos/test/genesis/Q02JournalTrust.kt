@@ -7,7 +7,7 @@ internal class Q02JournalUnknown : IllegalStateException("Independent W policy/h
 internal sealed interface Q02JournalProfile {
     data object Legacy : Q02JournalProfile
     data object Unknown : Q02JournalProfile
-    data class Protected(val witness: Q02IndependentWitness) : Q02JournalProfile
+    data class Protected(val witness: Q02Witness) : Q02JournalProfile
 }
 
 /** Trusted fixture configuration is outside both restored files; there is no implicit/default legacy profile. */
@@ -15,7 +15,7 @@ internal class Q02JournalTrust(initial: Q02JournalProfile) {
     var profile: Q02JournalProfile = initial
         private set
 
-    fun protect(witness: Q02IndependentWitness) {
+    fun protect(witness: Q02Witness) {
         check(profile == Q02JournalProfile.Legacy) { "Explicit quiescent enrollment only, no downgrade" }
         profile = Q02JournalProfile.Protected(witness)
     }
@@ -35,7 +35,7 @@ internal class Q02JournalTrust(initial: Q02JournalProfile) {
         }
     }
 
-    private fun <T> guarded(db: Connection, witness: Q02IndependentWitness, action: (Connection) -> T): T {
+    private fun <T> guarded(db: Connection, witness: Q02Witness, action: (Connection) -> T): T {
         var before: Q02WMark? = null
         var after: Q02WMark? = null
         val result = try {

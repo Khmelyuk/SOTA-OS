@@ -8,7 +8,7 @@ internal data class Q02WMark(val position: Long, val root: String, val stateHash
 
 /** State commits to policy, grants/revocations, attempts, outcomes, conflicts and the schema used to interpret them. */
 internal fun Connection.wStateHash(): String {
-    val tables = listOf("w_state", "w_issuers", "w_grants", "attempts", "conflicts")
+    val tables = listOf("w_state", "w_issuers", "w_grants", "w_revocations", "attempts", "conflicts")
     val contents = tables.joinToString("") { table -> table + wRows("SELECT * FROM $table ORDER BY rowid") }
     val schema = wRows("SELECT name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")
     return wHash(schema + contents)
