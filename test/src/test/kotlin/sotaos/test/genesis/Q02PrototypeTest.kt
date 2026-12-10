@@ -6,6 +6,30 @@ import io.kotest.matchers.shouldBe
 import sotaos.domain.shared.CoreId
 
 class Q02PrototypeTest : FunSpec({
+    q02QueuedCommandTests()
+    q02BoundaryTests()
+    q02SqliteOrderingTests()
+    q02SqliteRecoveryTests()
+    q02A4CrashTests()
+    q02A4RecoveryTests()
+    q02VisibilityTests()
+    q02FinalRefusalTests()
+    q02RefusalReconcileTests()
+    q02WOrderingTests()
+    q02WRestoreTests()
+    q02RevocationCrashTests()
+    q02ArchiveRecoveryTests()
+    q02SourceBoundaryTests()
+    q02SourceAdmissionTests()
+    q02SourceOrderTests()
+    q02SourceReadOrderTests()
+    q02SourceBusyTests()
+    q02SourceOwnershipTests()
+    q02OutcomeRecoveryTests()
+    q02OutcomeUnknownTests()
+    q02OutcomeRightsTests()
+    q02OutcomeEdgeTests()
+
     test("founder consent and administrator access cannot substitute for a reviewed appointment") {
         val f = Q02Fixture()
         for (actor in listOf(f.founder, f.administrator)) {
