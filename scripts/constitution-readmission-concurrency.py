@@ -140,7 +140,20 @@ def check(launcher, folder, scenario):
             second.send(secrets[0] if is_double_accept else secrets[1])
             left, right = accept.finish(secrets), second.finish(secrets)
 
-    assert sum(result[0] == 0 for result in (left, right)) == 1, "Expected exactly one committed action"
+    def rejected(result, expected):
+        status, transcript = result
+        # Report only bounded output after the final prompt, with fixture inputs redacted.
+        tail = re.split(r"Повторна парольна фраза: |" + re.escape(rep_auth[0][0]), transcript)[-1]
+        for value in (*secrets, subject, core, first, other, representative, str(folder)):
+            tail = tail.replace(value, "<fixture>")
+        diagnostic = " ".join(tail.split())[:600]
+        assert status > 0 and expected in transcript, (
+            f"{scenario}: expected {expected!r}, got exit {status}; {diagnostic!r}"
+        )
+
+    assert sum(result[0] == 0 for result in (left, right)) == 1, (
+        f"{scenario}: expected exactly one committed action; exit codes {left[0]}, {right[0]}"
+    )
     events = read("select type,actor_id,authority_ref,provenance_json from event where type in "
                   "('MEMBERSHIP_ACCEPTED','MEMBERSHIP_INVITATION_WITHDRAWN')")
     assert len(events) == 1, "Expected exactly one committed audit event"
@@ -154,12 +167,13 @@ def check(launcher, folder, scenario):
         code = first if left[0] == 0 else other
         assert active == [("reviewer" if left[0] == 0 else right_role,)]
         loser = right if left[0] == 0 else left
-        assert ("Членство в цьому Core вже активне" if is_double_accept
-                else "Запрошення вже не очікує рішення") in loser[1]
+        rejected(loser, "Членство в цьому Core вже активне" if is_double_accept
+                 else "Запрошення вже не очікує рішення")
     else:
         assert not is_double_accept and not active and right[0] == 0
         assert actor == representative and authority == "local-withdrawer"
-        assert "Запрошення відкликано" in right[1] and "не очікує рішення" in left[1]
+        assert "Запрошення відкликано" in right[1]
+        rejected(left, "запрошення вже не очікує рішення")
         code = first
     assert json.loads(provenance)["sourceEventId"] == code
     assert read(grants_query) == grants_before
@@ -181,4 +195,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
