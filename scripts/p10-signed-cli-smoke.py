@@ -156,6 +156,8 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         archive_hash = db.execute('select sha256 from exit_archive').fetchone()[0]
         assert f'Exit: {exit_id}; stage: EXPORT_READY' in progress and archive_hash in progress
         assert 'Активне членство: так' in progress and 'не підтверджує його доставку у файл' in progress
+        assert 'Вихід ще не завершено.' in progress
+        assert progress.index('Потрібна лише копія?') < progress.index('Лише якщо ви хочете завершити вихід')
         assert destination.read_text() == 'do not overwrite' and p10_state(db) == before
         recovered = folder/'prepared-copy.json'
         archive_command = java + ['exit', 'archive', '--handle', 'smoke', '--core', 'chosen',
@@ -168,6 +170,7 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         assert recovered.read_bytes() == archive_json.encode('utf-8')
         assert hashlib.sha256(recovered.read_bytes()).hexdigest() == archive_hash
         assert recovered.stat().st_mode & 0o777 == 0o600
+        assert 'Копію архіву збережено' in copied and 'Стан виходу та членства не змінено.' in copied
         assert archive_hash in copied and archive_json not in copied and p10_state(db) == before
         verify = java + ['exit', 'verify', '--handle', 'smoke', '--core', 'chosen',
                          '--id', exit_id, '--file', str(recovered), '--db', str(database)]
@@ -176,6 +179,7 @@ with tempfile.TemporaryDirectory(prefix='p10-signed-cli-') as folder:
         assert archive_hash not in denied and p10_state(db) == before
         verified = terminal(verify, auth, True, read_environment)
         assert 'Файл відповідає збереженому архіву' in verified and archive_hash in verified
+        assert 'на момент експорту' in verified and 'ця перевірка не встановлює' in verified
         assert archive_json not in verified and p10_state(db) == before
         damaged = folder/'damaged.json'
         damaged_data = b'!' + recovered.read_bytes()[1:]

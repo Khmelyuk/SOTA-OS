@@ -15,13 +15,14 @@ internal class CoreInvitationAuthorization(
     private val clock: Clock,
     private val rights: RightsConstraint
 ) {
-    fun authorize(actor: SubjectRef.Person, request: CoreInvitationRequest): Authority {
+    fun authorize(actor: SubjectRef.Person, request: CoreInvitationRequest,
+        action: String = INVITE_ACTION): Authority {
         require(request.purpose.isNotBlank()) { "Invitation purpose is required." }
         val core = SubjectRef.Core(request.core)
         require(repositories.cores.findById(request.core)?.state == LifecycleState.ACTIVE) { "Core is not active." }
         requireNotNull(repositories.persons.findById(request.person)) { "Invited Person is unknown." }
         val authority = requireNotNull(repositories.authorities.findById(request.authority))
-        val scope = Scope(setOf(INVITE_ACTION), setOf(MembershipAuthorityScope.resourceRef(core),
+        val scope = Scope(setOf(action), setOf(MembershipAuthorityScope.resourceRef(core),
             unitResource(unit), "person:${request.person.value}"))
         require(authority.subject == actor && authority.issuer != actor && authority.accountabilityTarget == core)
         require(authority.context == context && authority.scope.resources.containsAll(scope.resources))
@@ -33,13 +34,14 @@ internal class CoreInvitationAuthorization(
             root = requireNotNull(repositories.authorities.findById(requireNotNull(root.parentAuthorityId)))
         }
         require(root.issuer == core) { "Invitation authority must originate from the target Core." }
-        rights.evaluate(RightsConstraintRequest(actor, "P08", INVITE_ACTION, request.purpose,
+        rights.evaluate(RightsConstraintRequest(actor, "P08", action, request.purpose,
             authority = authority, context = context, scope = scope, target = core))
         return authority
     }
 
     companion object {
         const val INVITE_ACTION = "membership.invite"
+        const val WITHDRAW_ACTION = "membership.invitation.withdraw"
         fun unitResource(unit: SotaId): String = "membership-unit:${unit.value}"
     }
 }

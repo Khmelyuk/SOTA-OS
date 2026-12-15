@@ -22,7 +22,8 @@ internal fun runExitVerify(arguments: Arguments) {
         val runtime = exitRuntime(arguments, store, actor)
         val document = store.withLocalAccess { runtime.verifyArchive(invocation, core, exitId, file) }
         println("Файл відповідає збереженому архіву: $file; Exit: ${document.exitId}; SHA-256: ${document.sha256}")
-        println("Стан виходу та членства не змінено.")
+        println("Зобов’язання в архіві відображають стан на момент експорту.")
+        println("Поточне членство та стан зобов’язань ця перевірка не встановлює.")
     }
 }
 
