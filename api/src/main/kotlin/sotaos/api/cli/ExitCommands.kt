@@ -31,6 +31,9 @@ private fun runExitLeave(arguments: Arguments) {
         val confirmation = "ВИХОДЖУ З CORE ${core.value}"
         println("Делегації та відносини цього Core буде закрито; невиконані зобов’язання залишаться.")
         println("Дозволені дані буде записано у $destination перед припиненням членства.")
+        println("Локальний обліковий запис та ідентичність залишаться. Вихід не видаляє обліковий запис.")
+        println("Якщо запис файла не вдасться, перевірте стан через exit status: " +
+            "деякі етапи вже могли відбутися.")
         require(readTerminalLine("Для підтвердження введіть: $confirmation\n> ") == confirmation) {
             "Підтвердження не збіглося."
         }
@@ -39,5 +42,6 @@ private fun runExitLeave(arguments: Arguments) {
             Context("core-exit", description = "core:${core.value}"))
         val receipt = store.withLocalAccess { runtime.leave(invocation, core, destination) }
         println("Членство припинено. Exit: ${receipt.exitId}; SHA-256: ${receipt.exportSha256}")
+        println("Перевірте файл через exit verify. Для поточних зобов’язань використайте exit obligations.")
     }
 }

@@ -77,3 +77,36 @@ real provider proofs, challenge replay/expiry, credential revocation, exact term
 unit/context isolation, scoped lineage, pending-invitation revocation, rights denial,
 rollback, reopen and human audit. [ADR-021](adr/ADR-021-authenticated-core-admission.md)
 maps the reviewed source constraints and distinguishes the remaining governance work.
+
+## Опційні команди локального пілота
+
+Використовуй лише окрему тестову базу з локальними обліковими записами й
+заздалегідь виданим вузьким повноваженням на запрошення. CLI не створює мандат.
+Параметр `--mode local-pilot` є явним вибором оператора, а не перевіркою
+придатності робочої бази. Не запускай ці команди у робочій або strict-P09 базі.
+
+```sh
+api admission invite --mode local-pilot --db PILOT_DB --context DOMAIN \
+  --handle REPRESENTATIVE --core CORE_ID --person INVITEE_ID \
+  --authority INVITATION_AUTHORITY_ID --purpose "Запрошення до тестового Core"
+api admission review --mode local-pilot --db PILOT_DB --context DOMAIN \
+  --handle INVITEE --id INVITATION_EVENT_ID
+api admission accept --mode local-pilot --db PILOT_DB --context DOMAIN \
+  --handle INVITEE --id INVITATION_EVENT_ID
+```
+
+Представник підтверджує точного адресата. Програма записує запрошення, але
+не надсилає його: код передає представник. Адресат бачить збережені умови
+після локальної автентифікації. Команда `admission review` не запитує
+підтвердження і не змінює членство. У команді `admission accept` можна вийти
+без вступу, ввівши `НЕ ПРИЙМАЮ`: членство не зміниться,
+а запрошення залишиться доступним. У разі підтвердження потрібна свіжа парольна
+фраза. Команда не створює нових повноважень і не відновлює відкликані. Усі
+події цього інтерфейсу лишаються локальними й непідписаними.
+
+Щоб змінити умови після перегляду, не редагуй попереднє запрошення.
+Команда `admission withdraw --id INVITATION_EVENT_ID --authority WITHDRAW_AUTHORITY_ID`
+з тими самими параметрами пілота автентифікує автора запрошення й потребує окремого
+повноваження `membership.invitation.withdraw`. Вона закриває лише неприйняте
+запрошення й фіксує зв’язок із його кодом. Потім, окремою дією, створюється
+нове запрошення. Старий код не підходить, чинне членство не відкликається.

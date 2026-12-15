@@ -18,6 +18,7 @@ fun main(args: Array<String>) {
         "consent" -> runConsentCommand(parsed)
         "auth" -> runAuthCommand(parsed)
         "exit" -> runExitCommand(parsed)
+        "admission" -> runAdmissionCommand(parsed)
         "sync" -> runSyncCommand(parsed)
         "research" -> runResearchCommand(parsed)
         else -> {
@@ -105,6 +106,17 @@ private val HELP_TEXT = """
                  Copy your existing frozen archive to a new private file without advancing exit or signing.
           exit verify --handle HANDLE --core CORE_ID --id EXIT_ID --file PATH --db PATH
                  Verify an existing file against your frozen archive without advancing exit or signing.
+          admission invite --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
+                 --core ID --person ID --authority ID --purpose TEXT [--unit ID] [--role ID]
+          admission review --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
+                 --id INVITATION_EVENT_ID [--unit ID]
+                 Переглянути власне запрошення, не змінюючи членства.
+          admission accept --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
+                 --id INVITATION_EVENT_ID [--unit ID]
+                 Local pilot only. A prior representative mandate and explicit acceptance are required.
+          admission withdraw --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
+                 --id INVITATION_EVENT_ID --authority WITHDRAW_AUTHORITY_ID [--unit ID]
+                 Відкликати лише своє запрошення, яке ще очікує рішення.
           sync serve --db PATH --node ID --actor PERSON_ID --governance-context DOMAIN
                  --keystore PATH --port PORT [--bind ADDRESS]
                  Serve an already provisioned node over HTTPS (loopback by default).

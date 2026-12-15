@@ -43,9 +43,10 @@ authentication still apply; this is not a forensic read-only SQLite opener. Stop
 `sync run` before using the standalone CLI against the same database.
 
 - `EXPORT_READY` means the archive is durable **in the database**, not that delivery
-  to a file succeeded. Membership remains active until termination commits. Resume
-  with `exit leave` and a fresh output path using the original signed/unsigned mode
-  and origin; earlier committed revocations and closures are not undone.
+  to a file succeeded. Membership remains active until termination commits.
+  To take a copy without ending membership, use `exit archive` with a fresh output path.
+  Only to finish leaving, resume with `exit leave` and a fresh output path using the
+  original signed/unsigned mode and origin; earlier revocations and closures are not undone.
 - `COMPLETED` records a committed termination for that exit. Inspect current membership
   separately, especially after re-admission. Status does not re-run termination or
   promise that the archive file is still present.

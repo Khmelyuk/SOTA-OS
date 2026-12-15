@@ -1,5 +1,6 @@
 package sotaos.api.cli
 
+import sotaos.application.ports.ExitStage
 import sotaos.application.ports.ExitStatus
 import sotaos.application.services.ExitStatusService
 import sotaos.domain.shared.*
@@ -45,6 +46,12 @@ internal fun formatExitStatus(status: ExitStatus): String = buildString {
             "updated: ${progress.process.updatedAt}")
         appendLine("SHA-256 архіву в БД: ${progress.archiveSha256 ?: "архів ще не створено"}")
     }
+    if (status.membershipActive && status.history.any { it.process.stage == ExitStage.EXPORT_READY }) {
+        appendLine("Вихід ще не завершено. Членство залишається активним.")
+        appendLine("Потрібна лише копія? Команда exit archive лише копіює архів і не припиняє членство.")
+        appendLine("Лише якщо ви хочете завершити вихід, повторіть exit leave з новим шляхом --out " +
+            "і тими самими параметрами підписання, якщо вони були.")
+    }
     append("Локальний стан; наявність архіву в БД не підтверджує його доставку у файл. ")
-    append("Жоден етап виходу не виконувався.")
+    append("Ця команда показує локальний стан і не виконує етапів виходу.")
 }

@@ -21,7 +21,7 @@ internal fun runExitArchive(arguments: Arguments) {
             Context("core-exit", description = "core:${core.value}"))
         val runtime = exitRuntime(arguments, store, actor)
         val document = store.withLocalAccess { runtime.copyArchive(invocation, core, exitId, destination) }
-        println("Архів записано: $destination; Exit: ${document.exitId}; SHA-256: ${document.sha256}")
+        println("Копію архіву збережено: $destination; Exit: ${document.exitId}; SHA-256: ${document.sha256}")
         println("Стан виходу та членства не змінено.")
     }
 }

@@ -49,7 +49,15 @@ class ExitStatusCommandTest : FunSpec({
         rendered.contains("Exit: first; stage: COMPLETED") shouldBe true
         rendered.contains("Exit: second; stage: EXPORT_READY") shouldBe true
         rendered.contains("SHA-256 архіву в БД: current-digest") shouldBe true
+        rendered.contains("повторіть exit leave з новим шляхом --out") shouldBe true
+        rendered.contains("exit archive лише копіює архів і не припиняє членство") shouldBe true
+        rendered.contains("Вихід ще не завершено. Членство залишається активним.") shouldBe true
+        (rendered.indexOf("Потрібна лише копія?") < rendered.indexOf("Лише якщо ви хочете завершити вихід"))
+            .shouldBe(true)
+        formatExitStatus(ExitStatus(target, false, listOf(ExitProgress(past, "past-digest"))))
+            .contains("повторіть exit leave") shouldBe false
         rendered.contains("не підтверджує його доставку у файл") shouldBe true
+        rendered.contains("Ця команда показує локальний стан і не виконує етапів виходу.") shouldBe true
         formatExitStatus(ExitStatus(target, false, emptyList()))
             .contains("Записів про власний вихід із цього Core немає.") shouldBe true
     }
