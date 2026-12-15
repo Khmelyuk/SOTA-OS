@@ -51,3 +51,24 @@ jobs:
           path: build/release-evidence/
           if-no-files-found: error
           retention-days: 30
+
+  constitution-pilot:
+    name: Constitution pilot CLI smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up JDK 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Install CLI
+        run: ./gradlew :api:installDist --console=plain
+      - name: Constitution participation and exit smoke test
+        run: python3 -I scripts/constitution-pilot-smoke.py api/build/install/api/bin/api
+      - name: Constitution readmission smoke test
+        run: python3 -I scripts/constitution-readmission-smoke.py api/build/install/api/bin/api
