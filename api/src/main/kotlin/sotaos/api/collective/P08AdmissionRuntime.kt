@@ -15,12 +15,15 @@ data class CoreInvitationRequest(val core: CoreId, val person: PersonId, val rol
 
 data class RecordedInvitation(val membership: Membership, val auditEvent: EventId)
 
+internal data class InvitationPreview(val invitation: RecordedInvitation,
+    val representative: SubjectRef.Person, val purpose: String)
+
 /** Fresh local provider proof for each command; no caller-supplied actor or session is accepted. */
 class P08AdmissionRuntime(
     private val store: SqlDelightStore,
     private val unit: SotaId,
     private val context: Context,
-    clock: Clock,
+    private val clock: Clock,
     ids: IdGenerator,
     rights: RightsConstraint = RightsConstraintDecorator(listOf(NoAgentActionRule))
 ) {
@@ -47,6 +50,36 @@ class P08AdmissionRuntime(
             RecordedInvitation(invitation, audit.append(session, invitation, request.purpose, request.authority))
         }
 
+    internal fun inspectOwnInvitation(challenge: AuthenticationChallenge, proof: CharArray,
+        event: EventId): InvitationPreview = authenticated(challenge, proof) { session ->
+        val preview = audit.preview(event)
+        val membership = preview.invitation.membership
+        require(session.person == membership.subject) { "Only the invited Person may inspect these terms." }
+        require(repositories.memberships.findRecord(membership) == membership) { "Invitation is not pending." }
+        preview
+    }
+
+    internal fun withdraw(challenge: AuthenticationChallenge, proof: CharArray,
+        event: EventId, authority: AuthorityId): EventId = authenticated(challenge, proof) { session ->
+            val preview = audit.preview(event)
+            require(preview.representative == SubjectRef.Person(session.person)) {
+                "Відкликати запрошення може лише представник, який його створив."
+            }
+            val pending = preview.invitation.membership
+            require(repositories.memberships.findRecord(pending) == pending) {
+                "Запрошення вже не очікує рішення. Чинне членство не змінено."
+            }
+            val core = (pending.collective as SubjectRef.Core).id
+            authorization.authorize(preview.representative,
+                CoreInvitationRequest(core, pending.subject, pending.role, authority, preview.purpose),
+                CoreInvitationAuthorization.WITHDRAW_ACTION)
+            val now = clock.now()
+            require(!now.isBefore(pending.start)) { "Clock precedes invitation." }
+            val withdrawn = repositories.memberships.save(pending.copy(state = LifecycleState.ABORTED, end = now))
+            audit.append(session, withdrawn, "Відкликання запрошення", authority, event,
+                type = "MEMBERSHIP_INVITATION_WITHDRAWN")
+        }
+
     fun accept(challenge: AuthenticationChallenge, proof: CharArray, invitation: RecordedInvitation,
         purpose: String): Membership = authenticated(challenge, proof) { session ->
         require(purpose.isNotBlank()) { "Acceptance purpose is required." }
@@ -57,6 +90,12 @@ class P08AdmissionRuntime(
         authorization.authorize(source.actor as SubjectRef.Person, CoreInvitationRequest(core.id, session.person,
             invitation.membership.role, AuthorityId(requireNotNull(source.authorityRef)),
             source.payload.getValue("purpose") as String))
+        require(repositories.memberships.findActiveFor(session.person, core) == null) {
+            "Членство в цьому Core вже активне. Нове запрошення не змінює чинну роль."
+        }
+        require(repositories.memberships.findRecord(invitation.membership) == invitation.membership) {
+            "Це запрошення вже не очікує рішення. Членство не змінено."
+        }
         val accepted = collective.accept(ProtocolInvocation(SubjectRef.Person(session.person), purpose, context),
             invitation.membership)
         audit.append(session, accepted, purpose, null, source.id)

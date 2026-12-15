@@ -3,6 +3,7 @@ package sotaos.api.cli
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
 
 private fun defaultDatabasePath(): Path {
     val xdgDataHome = System.getenv("XDG_DATA_HOME")
@@ -18,9 +19,11 @@ internal fun <T> withStore(
 ): T {
     val path = requestedPath ?: defaultDatabasePath()
     Files.createDirectories(path.parent)
-    val driver = JdbcSqliteDriver("jdbc:sqlite:$path")
+    val driver = JdbcSqliteDriver("jdbc:sqlite:$path", Properties().apply {
+        // SQLDelight opens fresh physical connections; configure FK on every open.
+        setProperty("foreign_keys", "true")
+    })
     return driver.use {
-        driver.execute(null, "PRAGMA foreign_keys = ON", 0)
         action(sotaos.persistence.SqlDelightStore(driver), path)
     }
 }
