@@ -45,6 +45,22 @@ class CredentialRaceTest : FunSpec({
             f.credential().failedAttempts shouldBe 0
         }
     }
+    test("only the current credential revision clears failed attempts") {
+        CredentialFixture().use { f ->
+            f.mutations.rotate(LocalCredentialChange(f.unit, f.handle, f.person, 1, f.now),
+                f.provider.encode(f.newPassword.toCharArray()))
+            val lockedUntil = f.now.plusSeconds(60)
+            repeat(5) { f.authentication.recordLocalFailure(f.unit, f.handle, 2, lockedUntil) }
+
+            f.authentication.confirmLocalCredential(f.unit, f.handle, 1) shouldBe false
+            f.credential().failedAttempts shouldBe 5
+            f.credential().lockedUntil shouldBe lockedUntil
+
+            f.authentication.confirmLocalCredential(f.unit, f.handle, 2) shouldBe true
+            f.credential().failedAttempts shouldBe 0
+            f.credential().lockedUntil shouldBe null
+        }
+    }
     test("mutation adapter rejects wrong owner and audit cannot be rewritten") {
         CredentialFixture().use { f ->
             shouldThrow<IllegalArgumentException> {

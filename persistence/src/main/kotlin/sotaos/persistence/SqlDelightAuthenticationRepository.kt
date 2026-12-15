@@ -57,12 +57,12 @@ class SqlDelightAuthenticationRepository(private val db: SotaOsDatabase) : Authe
 
     override fun confirmLocalCredential(unit: SotaId, handle: String, revision: Long): Boolean =
         db.transactionWithResult {
-            val current = findLocalCredential(unit, handle)
-            if (current == null || current.revision != revision || current.revokedAt != null) false
-            else {
-                clearLocalFailures(unit, handle)
-                true
-            }
+            val normalized = normalizeHandle(handle)
+            // Write first so concurrent confirmations do not upgrade an earlier read snapshot.
+            // A stale or revoked revision cannot reset the current credential's counters.
+            db.schemaQueries.confirmAndClearLocalFailures(unit.value, normalized, revision)
+            val current = findLocalCredential(unit, normalized)
+            current != null && current.revision == revision && current.revokedAt == null
         }
 
     companion object {
