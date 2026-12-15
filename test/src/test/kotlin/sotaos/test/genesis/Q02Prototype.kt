@@ -3,6 +3,7 @@ package sotaos.test.genesis
 import sotaos.domain.shared.CoreId
 import sotaos.domain.shared.PersonId
 import java.time.Instant
+import java.util.Collections
 
 /** Test-only vocabulary. No mapping to production SubjectRef or Authority is installed. */
 @JvmInline
@@ -77,7 +78,7 @@ internal class Q02Prototype(val binding: HolderBinding, private val review: Fixt
         val candidate = checkNotNull(review.representation(reviewedId)) { "No reviewed appointment" }
         check(candidate.id == reviewedId) { "Review returned another appointment" }
         validate(candidate, now)
-        val snapshot = candidate.copy(capabilities = candidate.capabilities.toSet())
+        val snapshot = candidate.copy(capabilities = Collections.unmodifiableSet(candidate.capabilities.toSet()))
         if (snapshot == current) return // Exact re-delivery does not create a second transition.
         check(candidate.replaces == current?.id) { "Stale replacement decision" }
         check(changes.none { it.next.id == candidate.id }) { "Appointment ID already consumed" }
