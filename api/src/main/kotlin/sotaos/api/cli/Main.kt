@@ -113,6 +113,7 @@ private val HELP_TEXT = """
                  Переглянути власне запрошення, не змінюючи членства.
           admission accept --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
                  --id INVITATION_EVENT_ID [--unit ID]
+                 Optional: --signing-keystore PATH --signing-alias ALIAS (SOTA_P08_SIGNING_PASSWORD).
                  Local pilot only. A prior representative mandate and explicit acceptance are required.
           admission withdraw --mode local-pilot --db PATH --handle HANDLE --context DOMAIN
                  --id INVITATION_EVENT_ID --authority WITHDRAW_AUTHORITY_ID [--unit ID]
