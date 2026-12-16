@@ -7,8 +7,7 @@ import sotaos.application.ports.Clock
 import sotaos.application.ports.IdGenerator
 import sotaos.domain.collective.RoleId
 import sotaos.domain.shared.*
-import java.nio.file.Files
-import java.nio.file.LinkOption
+import sotaos.security.EventSigner
 import java.time.Instant
 import java.util.UUID
 
@@ -16,30 +15,23 @@ internal fun runAdmissionCommand(args: Arguments) {
     val command = requireNotNull(args.subcommand) {
         "Доступні команди admission: invite, review, accept, withdraw."
     }
-    val specific = when (command) {
-        "invite" -> setOf("core", "person", "authority", "purpose", "role")
-        "review", "accept" -> setOf("id")
-        "withdraw" -> setOf("id", "authority")
-        else -> error("Доступні команди admission: invite, review, accept, withdraw.")
-    }
-    val common = setOf("handle", "unit", "context", "mode")
-    require(args.options.keys.all { it in specific || it in common }) { "Unknown admission option." }
-    require(args.options["mode"] == "local-pilot") { "Admission requires --mode local-pilot." }
-    val path = requireNotNull(args.databasePath) { "Для пілота вкажіть окрему тестову базу через --db." }
-    require(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && Files.size(path) > 0) {
-        "Потрібна наявна тестова база, а не новий файл чи посилання."
-    }
+    val path = validateAdmissionOptions(args, command)
+    validateAdmissionSigning(args)
     val handle = args.admissionValue("handle")
     val unit = SotaId(if ("unit" in args.options) args.admissionValue("unit") else LOCAL_SOTA_UNIT)
     val context = Context(args.admissionValue("context"))
     withStore(path) { store, _ ->
-        val runtime = P08AdmissionRuntime(store, unit, context, Clock { Instant.now() },
-            IdGenerator { UUID.randomUUID().toString() })
+        fun runtime(sign: ((SubjectRef.Person) -> EventSigner)? = null) =
+            P08AdmissionRuntime(store, unit, context, Clock { Instant.now() },
+                IdGenerator { UUID.randomUUID().toString() }, acceptanceSigner = sign)
+        val local = runtime()
         when (command) {
-            "invite" -> inviteInPilot(args, runtime, handle)
-            "review" -> displayInvitation(inspectInPilot(args, runtime, handle))
-            "accept" -> acceptInPilot(args, runtime, handle)
-            "withdraw" -> withdrawInPilot(args, runtime, handle)
+            "invite" -> inviteInPilot(args, local, handle)
+            "review" -> displayInvitation(inspectInPilot(args, local, handle))
+            "accept" -> acceptInPilot(args, local, handle) { actor ->
+                loadAdmissionSigner(args, store, actor)?.let { signer -> runtime(signer) }
+            }
+            "withdraw" -> withdrawInPilot(args, local, handle)
         }
     }
 }
@@ -90,7 +82,8 @@ private fun displayInvitation(preview: InvitationPreview) {
     println("Вступ не відновлює відкликані повноваження і не видає нових.")
 }
 
-private fun acceptInPilot(args: Arguments, runtime: P08AdmissionRuntime, handle: String) {
+private fun acceptInPilot(args: Arguments, runtime: P08AdmissionRuntime, handle: String,
+    signedRuntime: (SubjectRef.Person) -> P08AdmissionRuntime?) {
     val preview = inspectInPilot(args, runtime, handle)
     val event = preview.invitation.auditEvent.value
     val core = displayValue((preview.invitation.membership.collective as SubjectRef.Core).id.value)
@@ -102,9 +95,12 @@ private fun acceptInPilot(args: Arguments, runtime: P08AdmissionRuntime, handle:
         "Ви не прийняли запрошення. Членство не змінено. Запрошення можна переглянути знову."
     }
     require(answer == phrase) { "Підтвердження не збіглося; членство не змінено." }
-    val membership = runtime.accept(runtime.begin(handle), readSecret("Повторна парольна фраза: "),
+    val signed = signedRuntime(SubjectRef.Person(preview.invitation.membership.subject))
+    val accepting = signed ?: runtime
+    val membership = accepting.accept(accepting.begin(handle), readSecret("Повторна парольна фраза: "),
         preview.invitation, "Приймаю перевірені умови локального запрошення $event")
     println("Членство активне: Person ${displayValue(membership.subject.value)}; Core $core")
+    if (signed != null) println("Подію вступу підписано локальним ключем учасника.")
 }
 
 private fun confirmAdmission(phrase: String) {

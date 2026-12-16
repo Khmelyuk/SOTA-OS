@@ -7,22 +7,29 @@ import sotaos.domain.memory.Event
 import sotaos.domain.shared.*
 import sotaos.domain.sync.SyncRecord
 import sotaos.protocol.JsonSyncRecordCodec
+import sotaos.security.EventSigner
 import sotaos.security.SyncRecordIntegrity
 import java.time.Instant
 
-/** Local R0/R1 audit, not a signed P09 producer or a remote collective mandate. */
+/** Local R0/R1 audit. Optional acceptance signatures are evidence, not P09 mutations. */
 internal class MembershipAdmissionAudit(
     private val events: EventStore,
     private val unit: SotaId,
     private val context: Context,
     private val clock: Clock,
-    private val ids: IdGenerator
+    private val ids: IdGenerator,
+    private val acceptanceSigning: AcceptanceSigning? = null
 ) {
+    class AcceptanceSigning(
+        val keys: ActorSigningKeyRepository,
+        val signerFor: (SubjectRef.Person) -> EventSigner
+    )
+
     private val integrity = SyncRecordIntegrity(JsonSyncRecordCodec())
 
     fun append(session: AuthenticatedSession, membership: Membership, purpose: String,
         authority: AuthorityId?, parent: EventId? = null,
-        type: String = if (parent == null) INVITED else "MEMBERSHIP_ACCEPTED"): EventId {
+        type: String = if (parent == null) INVITED else MembershipAcceptanceEvidence.ACCEPTED): EventId {
         val actor = SubjectRef.Person(session.person)
         val now = clock.now()
         val event = Event(EventId(ids.next()), type, actor,
@@ -30,7 +37,17 @@ internal class MembershipAdmissionAudit(
             mapOf("version" to "1", "membership" to snapshot(membership), "unitId" to unit.value,
                 "purpose" to purpose, "providerId" to session.providerId), null,
             Provenance(parent, actor, now, listOfNotNull(parent?.value)), "", null)
-        events.append(event.copy(contentHash = integrity.hash(SyncRecord(event, unit))))
+        val persisted = if (type == MembershipAcceptanceEvidence.ACCEPTED && acceptanceSigning != null) {
+            val key = requireNotNull(acceptanceSigning.keys.findByActor(actor)) {
+                "An active actor key is required for signed acceptance."
+            }
+            val source = verifiedSource(requireNotNull(parent))
+            val evidence = event.copy(payload = event.payload + ("invitationContentHash" to source.contentHash))
+            MembershipAcceptanceEvidence.sign(evidence, unit, key, acceptanceSigning.signerFor(actor))
+        } else {
+            event.copy(contentHash = integrity.hash(SyncRecord(event, unit)))
+        }
+        events.append(persisted)
         return event.id
     }
 

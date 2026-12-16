@@ -7,6 +7,7 @@ import sotaos.domain.collective.Membership
 import sotaos.domain.collective.RoleId
 import sotaos.domain.shared.*
 import sotaos.persistence.*
+import sotaos.security.EventSigner
 import sotaos.security.NoAgentActionRule
 import sotaos.security.RightsConstraintDecorator
 
@@ -25,7 +26,8 @@ class P08AdmissionRuntime(
     private val context: Context,
     private val clock: Clock,
     ids: IdGenerator,
-    rights: RightsConstraint = RightsConstraintDecorator(listOf(NoAgentActionRule))
+    rights: RightsConstraint = RightsConstraintDecorator(listOf(NoAgentActionRule)),
+    acceptanceSigner: ((SubjectRef.Person) -> EventSigner)? = null
 ) {
     private val repositories = SqlDelightRepositories(store.database)
     private val identities = SqlDelightAuthenticationRepository(store.database)
@@ -33,7 +35,8 @@ class P08AdmissionRuntime(
     private val authentication = AuthenticationService(listOf(provider), identities,
         mapOf(unit to setOf(provider.providerId)), clock::now)
     private val authorization = CoreInvitationAuthorization(repositories, unit, context, clock, rights)
-    private val audit = MembershipAdmissionAudit(repositories.events, unit, context, clock, ids)
+    private val audit = MembershipAdmissionAudit(repositories.events, unit, context, clock, ids,
+        acceptanceSigner?.let { MembershipAdmissionAudit.AcceptanceSigning(repositories.actorSigningKeys, it) })
     private val collective = CollectiveService(repositories.cores, repositories.memberships, repositories.authorities,
         { _, _, _ -> true }, clock, ids, rights)
 
