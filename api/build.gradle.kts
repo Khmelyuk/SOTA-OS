@@ -20,3 +20,19 @@ application {
 }
 
 // CLI and bounded JDK HTTPS pilot host; no general web framework is needed yet.
+
+val packagedSmokeJava = javaToolchains.launcherFor {
+    languageVersion.set(JavaLanguageVersion.of(21))
+}
+
+tasks.register<Exec>("p08PackagedAdmissionSmoke") {
+    group = "verification"
+    description = "Verify signed P08 CLI evidence without replacing separate local admission"
+    dependsOn(tasks.named("installDist"), tasks.named("testClasses"))
+    commandLine(
+        "python3", "-I", rootProject.file("scripts/p08-packaged-admission-smoke.py"),
+        layout.buildDirectory.file("install/api/bin/api").get().asFile,
+        packagedSmokeJava.get().executablePath.asFile,
+        layout.buildDirectory.dir("classes/kotlin/test").get().asFile
+    )
+}
