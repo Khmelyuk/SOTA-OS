@@ -80,7 +80,7 @@ class P08AdmissionRuntime(
             require(!now.isBefore(pending.start)) { "Clock precedes invitation." }
             val withdrawn = repositories.memberships.save(pending.copy(state = LifecycleState.ABORTED, end = now))
             audit.append(session, withdrawn, "Відкликання запрошення", authority, event,
-                type = "MEMBERSHIP_INVITATION_WITHDRAWN")
+                type = MembershipAdmissionAudit.WITHDRAWN)
         }
 
     fun accept(challenge: AuthenticationChallenge, proof: CharArray, invitation: RecordedInvitation,

@@ -1,8 +1,12 @@
 package sotaos.api.sync
 
+import sotaos.api.collective.LocalMembershipAudit
 import sotaos.application.ports.*
 import sotaos.application.services.ProvisioningAuthorization
+import sotaos.application.sync.SyncAdmission
+import sotaos.application.sync.SyncRepository
 import sotaos.application.sync.SyncTransport
+import sotaos.domain.memory.Event
 import sotaos.domain.shared.*
 import sotaos.domain.sync.SyncRecord
 import sotaos.persistence.*
@@ -31,10 +35,17 @@ class P09Runtime(
     private val signatures = VerifiedRecordSignatures(repositories.actorSigningKeys,
         SqlDelightVerifiedRecordRepository(store.database), codec, integrity, clock, approvals)
     private val admission = ProductionPeerAdmission(peers, repositories.actorSigningKeys, local, integrity, signatures)
-    private val service = SyncService(
-        local.node, SqlDelightSyncRepository(store.database, codec, verifyAppended = signatures::remember),
-        codec, admission, ids
-    )
+    private val membershipAudit = LocalMembershipAudit(repositories.events)
+    private val journal = SqlDelightSyncRepository(store.database, codec, verifyAppended = signatures::remember)
+    private val capturableJournal = object : SyncRepository by journal {
+        override fun untrackedEvents(): List<Event> =
+            journal.untrackedEvents().filterNot(membershipAudit::retainsLocally)
+    }
+    private val admissionWithoutLocalAudit = SyncAdmission { peer, direction, records ->
+        require(records.none { LocalMembershipAudit.isReserved(it.event.type) }) { "P08 audit stays local." }
+        admission.check(peer, direction, records)
+    }
+    private val service = SyncService(local.node, capturableJournal, codec, admissionWithoutLocalAudit, ids)
     private val endpoint = SyncEndpoint(service, JsonSyncMessageCodec())
     private val authenticator = RegistryPeerAuthenticator(peers)
     private val authorization = ProvisioningAuthorization(repositories.authorities, clock, governanceContext, rights)
@@ -51,6 +62,7 @@ class P09Runtime(
     /** Only locally authorized producers may supply records; strict admission applies before export. */
     fun recordLocal(record: SyncRecord) = store.withLocalAccess { peers.transaction {
         val event = record.event
+        require(!LocalMembershipAudit.isReserved(event.type)) { "P08 audit stays local." }
         require(event.actor in local.actors && event.actor !is SubjectRef.Agent)
         require(event.provenance.author == event.actor && event.provenance.recordedAt == event.timestamp)
         require(event.provenance.sourceEventId == null || event.provenance.sourceEventId in record.parents)

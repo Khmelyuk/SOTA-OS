@@ -110,3 +110,14 @@ api admission accept --mode local-pilot --db PILOT_DB --context DOMAIN \
 повноваження `membership.invitation.withdraw`. Вона закриває лише неприйняте
 запрошення й фіксує зв’язок із його кодом. Потім, окремою дією, створюється
 нове запрошення. Старий код не підходить, чинне членство не відкликається.
+
+## Local audit is not P09 history
+
+The v1 local invitation, acceptance and withdrawal audit rows remain in the
+local Event store, including old rows and separately signed acceptance
+evidence. Strict P09 excludes only this validated local audit family from
+automatic journal capture. Malformed audit rows and unrelated untracked
+unsigned events still fail closed. Local audit types cannot be explicitly
+recorded in, imported into, or exported from the P09 journal, even with a
+transport signature. This does not grant remote membership, convert an old
+signature, change the database schema or rewrite the audit.
