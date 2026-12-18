@@ -84,5 +84,6 @@ internal class MembershipAdmissionAudit(
 
     companion object {
         const val INVITED = "MEMBERSHIP_INVITED"
+        const val WITHDRAWN = "MEMBERSHIP_INVITATION_WITHDRAWN"
     }
 }

@@ -14,7 +14,8 @@ import java.security.MessageDigest
 /** Verification of a source decision, not an invitation, authority, or permission to mutate a local Core. */
 object MembershipAcceptanceEvidence {
     internal const val ACCEPTED = "MEMBERSHIP_ACCEPTED"
-    private const val KEY_ID = "evidenceSigningKeyId"
+    internal const val KEY_ID = "evidenceSigningKeyId"
+    private const val ED25519_SIGNATURE_BYTES = 64
     private const val DOMAIN = "SOTA-P08-MEMBERSHIP-ACCEPTANCE-EVIDENCE-v1\n"
     private val digestPattern = Regex("[0-9a-f]{64}")
     private val codec = JsonSyncRecordCodec()
@@ -46,6 +47,16 @@ object MembershipAcceptanceEvidence {
         require(verifier.verify(event.contentHash, requireNotNull(event.signature))) {
             "Acceptance signature does not match the trusted actor key."
         }
+    }
+
+    /** Check the historical envelope, without requiring that its signing key still be active. */
+    internal fun requireLocalDigest(event: Event, origin: SotaId) {
+        val signature = requireNotNull(event.signature)
+        require(signature.startsWith("ed25519:"))
+        val bytes = java.util.Base64.getDecoder().decode(signature.removePrefix("ed25519:"))
+        require(bytes.size == ED25519_SIGNATURE_BYTES)
+        require((event.payload[KEY_ID] as? String)?.isNotBlank() == true)
+        require(event.contentHash == hash(event, origin)) { "Local acceptance evidence was changed." }
     }
 
     private fun hash(event: Event, origin: SotaId): String {

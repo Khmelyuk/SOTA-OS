@@ -44,6 +44,24 @@ class ProductionRoundTripTest : FunSpec({
             second.repositories.events.findById(record.event.id) shouldBe record.event
         } }
     }
+    test("P09 denies explicitly submitted membership audit even with canonical transport signatures") {
+        ProductionFixture().use { f ->
+            val token = f.enroll()
+            val template = f.record()
+            val incoming = f.runtime.integrity.sign(
+                template.copy(event = template.event.copy(type = "MEMBERSHIP_ACCEPTED")), f.signer
+            )
+            shouldThrow<IllegalArgumentException> { f.exchange(token, incoming) }
+            f.repositories.events.findById(incoming.event.id) shouldBe null
+            val localSigner = Ed25519EventSigner.generate()
+            f.runtime.keyProvisioning.enroll(invocation, authorityId,
+                ActorSigningKeyRecord(localActor, "local-key", localSigner.publicKeyEncoded()))
+            val outgoing = f.runtime.integrity.sign(incoming.copy(origin = localId, event = incoming.event.copy(
+                actor = localActor, provenance = incoming.event.provenance.copy(author = localActor))), localSigner)
+            shouldThrow<IllegalArgumentException> { f.runtime.recordLocal(outgoing) }
+            f.repositories.events.findById(outgoing.event.id) shouldBe null
+        }
+    }
     test("canonical signature survives nested JSON and numeric transport roundtrip") {
         ProductionFixture().use { f ->
             val token = f.enroll()
