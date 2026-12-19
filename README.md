@@ -80,12 +80,31 @@ completion on the restored copy. The primary demo membership remains active.
 Runtime data and the test passphrase are private and excluded from Git; no listener
 or service autostart is configured. See the local installation README for commands.
 
-For another Linux machine, follow the Ukrainian [second test node installation guide](docs/second-test-node.md):
-pinned release download, SHA-256 verification, a fresh private database and independent
-test login. Alpha now reports a successful two-machine P09 rehearsal using temporary
-HTTPS through SSH forwarding. The [cross-host acceptance record](docs/p09-cross-host-acceptance.md)
-separates that report from inspected offline evidence: the exact cross-host JSON and
-test-host changes still await independent review. Permanent network deployment remains separate.
+### Physical acceptance (18 December 2026)
+
+The exact CLI distribution built from
+[`6e388bb`](https://github.com/Khmelyuk/SOTA-OS/commit/6e388bb42c08de6be006dcd786d3d237198b91b4) in [GitHub Actions](https://github.com/Khmelyuk/SOTA-OS/actions/runs/50310283461)
+passed end-to-end checks on two physical Linux test nodes. With isolated SQLite v1
+data, populated copies retained membership and local audit, and sync replay
+created no duplicate records. Rollback used the old binary with separate
+pre-upgrade snapshot copies; it did not downgrade an upgraded database.
+No working node was deployed or changed.
+
+For this test build, download the [CI evidence bundle](https://github.com/Khmelyuk/SOTA-OS/actions/runs/50310283461/artifacts/17233232526) and verify the
+**inner** `api/build/distributions/api-0.1.0-mvp.zip` against this SHA-256:
+
+```text
+86ad97c34b29c0d2cd8f4d1ba55521446d7c50c3239cdf50c24df23b33ca0262
+```
+
+The CI artifact expires on 17 January 2027; the run is evidence, not a GitHub
+Release. If the artifact is unavailable, obtain a verified copy of this exact ZIP;
+do not substitute the identically named ZIP from an older release.
+
+The [Ukrainian second-node guide](docs/second-test-node.md) is historical and
+still pins the published `schema-v1-rc.1` at `c8c286b`. Its
+[2 December cross-host report](docs/p09-cross-host-acceptance.md) describes a
+separate rehearsal and is not the evidence for the 18 December build.
 The [repeatable regression protocol](docs/p09-cross-host-acceptance.md#repeatable-two-physical-host-regression-protocol)
 defines source pins, lost-response/replay checks and bounded process cleanup for a prepared staging setup.
 
