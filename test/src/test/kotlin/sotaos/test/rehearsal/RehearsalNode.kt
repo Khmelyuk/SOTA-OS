@@ -12,9 +12,7 @@ import sotaos.domain.shared.*
 import sotaos.persistence.SqlDelightRepositories
 import sotaos.persistence.SqlDelightStore
 import sotaos.persistence.LocalPassphraseAuthenticationProvider
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.security.*
-import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
@@ -55,10 +53,8 @@ internal class RehearsalNode(val name: String, directory: Path) {
     }
 
     fun <T> access(block: (SqlDelightStore, SqlDelightRepositories) -> T): T {
-        val create = !Files.exists(path)
         val driver = JdbcSqliteDriver("jdbc:sqlite:$path")
         driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-        if (create) SotaOsDatabase.Schema.create(driver)
         return SqlDelightStore(driver).use { store ->
             block(store, SqlDelightRepositories(store.database))
         }

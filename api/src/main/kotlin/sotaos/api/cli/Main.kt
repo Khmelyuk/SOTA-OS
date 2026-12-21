@@ -10,11 +10,7 @@ fun main(args: Array<String>) {
         "init" -> withStore(parsed.databasePath) { _, path ->
             println("SOTA OS database ready: $path")
         }
-        "demo" -> withStore(parsed.databasePath) { store, path ->
-            runCoreLoopDemo(store.database)
-            println("Core Loop demo completed and stored locally.")
-            println("Database: $path")
-        }
+        "demo" -> runDemo(parsed)
         "consent" -> runConsentCommand(parsed)
         "auth" -> runAuthCommand(parsed)
         "exit" -> runExitCommand(parsed)
@@ -26,6 +22,17 @@ fun main(args: Array<String>) {
             printHelp()
             kotlin.system.exitProcess(2)
         }
+    }
+}
+
+private fun runDemo(parsed: Arguments) {
+    val learning = parsed.subcommand == "learning"
+    require(parsed.subcommand == null || learning) { "Supported demo variant: learning" }
+    require(!learning || parsed.databasePath != null) { "Pass an explicit disposable path via --db." }
+    withStore(parsed.databasePath) { store, path ->
+        runCoreLoopDemo(store.database, withLearning = learning)
+        println("Core Loop demo completed and stored locally.")
+        println("Database: $path")
     }
 }
 
@@ -87,6 +94,7 @@ private val HELP_TEXT = """
         Commands:
           init   Create the local database schema if the database is new.
           demo   Run one authorized end-to-end Core Loop and persist its records.
+          demo learning --db PATH   Rehearse local decision provenance on a disposable database.
           consent grant   Display specific consent terms and record only after exact typed confirmation.
           consent revoke Revoke a previously granted consent after exact typed confirmation.
           consent list   List consent records belonging to a Person.

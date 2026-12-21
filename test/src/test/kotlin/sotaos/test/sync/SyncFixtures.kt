@@ -7,7 +7,6 @@ import sotaos.domain.memory.Event
 import sotaos.domain.shared.*
 import sotaos.domain.sync.*
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.protocol.*
 import sotaos.sync.*
 import java.nio.file.Files
@@ -37,7 +36,6 @@ internal class TestSyncNode(
 
     init {
         driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-        if (Files.size(path) == 0L) SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
         repository = SqlDelightSyncRepository(store.database, recordCodec)
         service = SyncService(id, repository, recordCodec, admission, IdGenerator { UUID.randomUUID().toString() })

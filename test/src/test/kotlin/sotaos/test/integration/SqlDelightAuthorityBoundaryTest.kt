@@ -10,7 +10,6 @@ import sotaos.domain.relation.AuthorityBasis
 import sotaos.domain.shared.*
 import sotaos.persistence.SqlDelightRepositories
 import sotaos.persistence.SqlDelightStore
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.test.architecture_invariants.AuthorityFixture
 import sotaos.test.fakes.SequentialIdGenerator
 import sotaos.test.fakes.testInvocation
@@ -64,7 +63,6 @@ class SqlDelightAuthorityBoundaryTest : FunSpec({
 private fun openAuthorityDatabase(path: Path): SqlDelightStore {
     val driver = JdbcSqliteDriver("jdbc:sqlite:$path")
     driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-    if (Files.size(path) == 0L) SotaOsDatabase.Schema.create(driver)
     return SqlDelightStore(driver)
 }
 

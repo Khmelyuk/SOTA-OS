@@ -15,18 +15,20 @@ import java.sql.DriverManager
 class CanonicalSchemaTest : FunSpec({
     test("generated declarations plus the documented runtime delta equal the pinned baseline") {
         withCanonicalDatabase { driver, connection ->
-            SotaOsDatabase.Schema.version shouldBe 1L
+            SotaOsDatabase.Schema.version shouldBe 2L
             SotaOsDatabase.Schema.create(driver)
             val runtimeNames = baselineManifest().getValue("runtimeInstalledTriggerNames").jsonArray
                 .map { it.jsonPrimitive.content }.toSet()
             runtimeNames.size shouldBe 41
-            connection.catalog() shouldBe baselineCatalog().filterNot {
-                it.first() == "trigger" && it[1] in runtimeNames
+            connection.catalog() shouldBe currentCatalog().filterNot {
+                it.first() == "trigger" && it[1] in runtimeNames + knowledgeGuardNames
             }
             connection.query("PRAGMA user_version") shouldBe listOf(listOf("0"))
+            // Explicit inspection of generated v2 DDL, not a legacy fixture.
+            driver.execute(null, "PRAGMA user_version = 2", 0)
             SqlDelightStore(driver).use {
-                connection.catalog() shouldBe baselineCatalog()
-                connection.query("PRAGMA user_version") shouldBe listOf(listOf("1"))
+                connection.catalog() shouldBe currentCatalog()
+                connection.query("PRAGMA user_version") shouldBe listOf(listOf("2"))
             }
         }
     }
@@ -34,7 +36,7 @@ class CanonicalSchemaTest : FunSpec({
         withCanonicalDatabase { driver, connection ->
             repeat(3) {
                 SqlDelightStore(driver)
-                connection.catalog() shouldBe baselineCatalog()
+                connection.catalog() shouldBe currentCatalog()
                 connection.query("PRAGMA integrity_check") shouldBe listOf(listOf("ok"))
                 connection.query("PRAGMA foreign_key_check") shouldBe emptyList()
             }
@@ -42,7 +44,6 @@ class CanonicalSchemaTest : FunSpec({
     }
     test("complete runtime baseline enforces signing key audit immutability") {
         withCanonicalDatabase { driver, connection ->
-            SotaOsDatabase.Schema.create(driver)
             SqlDelightStore(driver)
             connection.createStatement().use { statement ->
                 statement.execute("""INSERT INTO actor_signing_key_audit
@@ -62,8 +63,9 @@ class CanonicalSchemaTest : FunSpec({
                 repeat(3) {
                     fixture.reopen()
                     val actual = fixture.sql { it.catalog() }
-                    actual.map { it.take(3) } shouldBe baselineCatalog().map { it.take(3) }
-                    val expected = historicalCatalog(schema).filter { it.first() != "table" }
+                    actual.map { it.take(3) } shouldBe currentCatalog().map { it.take(3) }
+                    val expected = (historicalCatalog(schema) + currentDelta()).filter { it.first() != "table" }
+                        .sortedWith(compareBy({ it[0] }, { it[1] }))
                     actual.filter { it.first() != "table" }.zip(expected).forEach { (row, baseline) ->
                         row shouldBe baseline
                     }
@@ -100,6 +102,35 @@ private fun historicalCatalog(schema: HistoricalSchema): List<List<String?>> {
 
 internal fun baselineCatalog(): List<List<String?>> = baselineManifest().getValue("catalog").jsonArray
     .map { row -> row.jsonArray.map { it.jsonPrimitive.contentOrNull } }
+
+private val knowledgeGuardNames = setOf("decision_knowledge_no_UPDATE", "decision_knowledge_no_DELETE",
+    "decision_knowledge_no_replace")
+
+internal fun currentCatalog(): List<List<String?>> =
+    (baselineCatalog() + currentDelta()).sortedWith(compareBy({ it[0] }, { it[1] }))
+
+private fun currentDelta(): List<List<String?>> = listOf(
+    listOf("table", "decision_knowledge", "decision_knowledge", """
+        CREATE TABLE decision_knowledge (
+            decision_id TEXT NOT NULL PRIMARY KEY REFERENCES decision(decision_id),
+            knowledge_id TEXT NOT NULL REFERENCES knowledge(knowledge_id),
+            knowledge_version INTEGER NOT NULL CHECK(knowledge_version BETWEEN 1 AND 2147483647),
+            validation_event_id TEXT NOT NULL REFERENCES event(event_id)
+        )
+    """.trimIndent()),
+    listOf("trigger", "decision_knowledge_no_replace", "decision_knowledge", """
+        CREATE TRIGGER decision_knowledge_no_replace
+        BEFORE INSERT ON decision_knowledge
+        WHEN EXISTS(SELECT 1 FROM decision_knowledge WHERE decision_id = NEW.decision_id)
+        BEGIN SELECT RAISE(ABORT, 'decision knowledge history is immutable'); END
+    """.trimIndent())
+) + listOf("UPDATE", "DELETE").map { verb ->
+    listOf("trigger", "decision_knowledge_no_$verb", "decision_knowledge", """
+        CREATE TRIGGER decision_knowledge_no_$verb
+        BEFORE $verb ON decision_knowledge
+        BEGIN SELECT RAISE(ABORT, 'decision knowledge history is immutable'); END
+    """.trimIndent())
+}
 
 private fun Connection.catalog() = query(
     "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' ORDER BY type, name"

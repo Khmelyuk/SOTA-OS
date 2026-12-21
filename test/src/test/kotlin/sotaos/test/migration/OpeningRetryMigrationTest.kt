@@ -48,7 +48,7 @@ private fun verifyOpeningRetry(schema: HistoricalSchema, boundary: OpeningBounda
             interrupted.open()
             repeat(3) {
                 interrupted.reopen()
-                interrupted.sql { it.query("PRAGMA user_version") } shouldBe listOf(listOf("1"))
+                interrupted.sql { it.query("PRAGMA user_version") } shouldBe listOf(listOf("2"))
                 interrupted.assertOriginal(original, originalGuards)
                 interrupted.sql { it.capture() } shouldBe expected
                 interrupted.sql { it.schemaShape() } shouldBe shape

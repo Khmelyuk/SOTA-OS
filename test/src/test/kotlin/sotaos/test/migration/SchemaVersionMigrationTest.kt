@@ -12,7 +12,7 @@ class SchemaVersionMigrationTest : FunSpec({
         test("${schema.directory} rejects unknown versions unchanged then upgrades unversioned history") {
             HistoricalFixture(schema).use { fixture ->
                 val original = fixture.sql { it.capture() }
-                for (version in listOf(-1L, 2L, Int.MAX_VALUE.toLong())) {
+                for (version in listOf(-1L, 3L, Int.MAX_VALUE.toLong())) {
                     fixture.execute("PRAGMA user_version = $version")
                     val bytes = Files.readAllBytes(fixture.path)
                     shouldThrow<UnsupportedSchemaVersionException> { fixture.open() }.version shouldBe version
@@ -27,7 +27,7 @@ class SchemaVersionMigrationTest : FunSpec({
                 fixture.open()
                 repeat(3) {
                     fixture.reopen()
-                    fixture.sql { it.query("PRAGMA user_version") } shouldBe listOf(listOf("1"))
+                    fixture.sql { it.query("PRAGMA user_version") } shouldBe listOf(listOf("2"))
                     fixture.sql { connection ->
                         original.forEach { (table, image) -> connection.rows(table, image.columns) shouldBe image.rows }
                     }

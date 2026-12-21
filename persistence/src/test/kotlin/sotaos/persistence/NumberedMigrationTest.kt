@@ -93,7 +93,9 @@ class NumberedMigrationTest : FunSpec({
         shouldThrow<IllegalArgumentException> {
             StoreMigrationPlan(schema = ProbeSchema(), afterStep = mapOf(1L to {}, 3L to {}))
         }
-        shouldThrow<IllegalArgumentException> { StoreMigrationPlan(afterStep = mapOf(1L to {})) }
+        shouldThrow<IllegalArgumentException> {
+            StoreMigrationPlan(schema = ProbeSchema(1), afterStep = mapOf(1L to {}))
+        }
     }
     test("opening inside an outer transaction is rejected before schema writes") {
         withProbeDatabase { path ->

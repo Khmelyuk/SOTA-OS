@@ -49,8 +49,8 @@ try {
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.cpSync(path.join(root, relative), destination, { recursive: true });
   }
-  const migration = path.join(project, 'persistence/src/main/sqldelight/migrations/1.sqm');
-  if (fs.existsSync(migration)) throw new Error('This baseline-one canary requires review after the first real migration.');
+  const migration = path.join(project, 'persistence/src/main/sqldelight/migrations/2.sqm');
+  if (fs.existsSync(migration)) throw new Error('The verifier canary must use the next unused numbered migration.');
   verify('unchanged-baseline', true);
   const schema = originalSchema.toString('utf8');
   const identityReference = "external_refs_json TEXT NOT NULL DEFAULT '[]',\n    FOREIGN KEY (person_id) REFERENCES person(person_id)";

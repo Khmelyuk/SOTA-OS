@@ -30,7 +30,7 @@ import java.time.Instant
 class SqlDelightStore internal constructor(
     private val driver: SqlDriver, migrationPlan: StoreMigrationPlan
 ) : AutoCloseable {
-    constructor(driver: SqlDriver) : this(driver, StoreMigrationPlan())
+    constructor(driver: SqlDriver) : this(driver, decisionKnowledgeMigrationPlan())
 
     private val localAccess = java.util.concurrent.locks.ReentrantLock(true)
 

@@ -16,7 +16,6 @@ import sotaos.domain.relation.AuthorityBasis
 import sotaos.domain.shared.*
 import sotaos.persistence.SqlDelightRepositories
 import sotaos.persistence.SqlDelightStore
-import sotaos.persistence.db.SotaOsDatabase
 import java.nio.file.Files
 import java.time.Instant
 import java.util.UUID
@@ -69,7 +68,6 @@ private data class PersistedCoreLoop(
 private fun createCoreLoop(databasePath: String, clock: Clock, ids: IdGenerator): PersistedCoreLoop {
     val driver = JdbcSqliteDriver("jdbc:sqlite:$databasePath")
     driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-    SotaOsDatabase.Schema.create(driver)
     SqlDelightStore(driver).use { store ->
         return persistCoreLoop(store, clock, ids)
     }

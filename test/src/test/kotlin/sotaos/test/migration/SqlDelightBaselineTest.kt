@@ -40,8 +40,8 @@ class SqlDelightBaselineTest : FunSpec({
                     SqlDelightStore(driver)
                 }
                 withConnection(path) { connection ->
-                    connection.baselineObjects() shouldBe baselineCatalog()
-                    connection.query("PRAGMA user_version") shouldBe listOf(listOf("1"))
+                    connection.baselineObjects() shouldBe currentCatalog()
+                    connection.query("PRAGMA user_version") shouldBe listOf(listOf("2"))
                     connection.query("SELECT * FROM person") shouldBe
                         listOf(listOf("retained", "2026-11-27T00:00:00Z"))
                     connection.query("PRAGMA integrity_check") shouldBe listOf(listOf("ok"))

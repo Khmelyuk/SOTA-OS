@@ -8,7 +8,6 @@ import sotaos.domain.identity.Identity
 import sotaos.domain.identity.Person
 import sotaos.domain.shared.*
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import java.nio.file.Files
 import java.time.Instant
 
@@ -30,7 +29,6 @@ internal class CredentialFixture : AutoCloseable {
 
     init {
         driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-        SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
         repositories.persons.save(Person(person, emptyList(), now))
         repositories.identities.save(Identity(IdentityId("identity"), person, handle))

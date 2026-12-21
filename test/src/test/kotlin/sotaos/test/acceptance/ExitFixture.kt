@@ -11,7 +11,6 @@ import sotaos.domain.relation.Authority
 import sotaos.domain.relation.AuthorityBasis
 import sotaos.domain.shared.*
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import java.nio.file.Files
 import java.time.Instant
 import java.util.UUID
@@ -35,7 +34,6 @@ internal class ExitFixture : AutoCloseable {
     val runtime get() = P10Runtime(store, Clock { now }, IdGenerator { UUID.randomUUID().toString() })
 
     init {
-        SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
         repos.persons.save(Person(person, emptyList(), now))
         repos.identities.save(Identity(IdentityId("identity"), person, "my-handle"))

@@ -11,10 +11,11 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.DriverManager
 
-/** Test-only versions: production declarations and the immutable snapshot stay at one. */
+/** Test-only versions of the unrelated probe migration chain. */
 internal class ProbeSchema(override val version: Long = 3) : SqlSchema<QueryResult.Value<Unit>> {
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         SotaOsDatabase.Schema.create(driver)
+        driver.sql("DROP TABLE decision_knowledge") // Probe has its own, independent numbering.
         for (source in 1 until version) migrate(driver, source, source + 1)
         return QueryResult.Unit
     }
@@ -87,7 +88,7 @@ internal fun withProbeDatabase(journal: String = "DELETE", block: (Path) -> Unit
     val path = directory.resolve("store.db")
     try {
         executeSql(path, "PRAGMA journal_mode = $journal")
-        openProbe(path, StoreMigrationPlan())
+        openProbe(path, StoreMigrationPlan(schema = ProbeSchema(1)))
         executeSql(path, "INSERT INTO person VALUES ('retained', '2026-11-27T00:00:00Z')")
         executeSql(path, "CREATE TRIGGER migration_guard BEFORE DELETE ON person BEGIN SELECT 1; END")
         block(path)

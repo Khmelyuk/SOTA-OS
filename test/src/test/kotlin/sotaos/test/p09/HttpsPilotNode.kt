@@ -10,7 +10,6 @@ import sotaos.domain.relation.AuthorityBasis
 import sotaos.domain.shared.*
 import sotaos.domain.sync.SyncRecord
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.protocol.JsonSyncRecordCodec
 import sotaos.security.*
 import java.nio.file.Files
@@ -29,7 +28,6 @@ internal class HttpsPilotNode(name: String) : AutoCloseable {
     val journal get() = SqlDelightSyncRepository(store.database, JsonSyncRecordCodec())
 
     init {
-        SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
     }
 
