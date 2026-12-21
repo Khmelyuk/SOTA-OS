@@ -8,7 +8,6 @@ import sotaos.domain.relation.Authority
 import sotaos.domain.relation.AuthorityBasis
 import sotaos.domain.shared.*
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.protocol.JsonSyncRecordCodec
 import sotaos.security.*
 import java.nio.file.Files
@@ -31,7 +30,6 @@ internal class SignedActionFixture : AutoCloseable {
 
     init {
         driver.execute(null, "PRAGMA foreign_keys = ON", 0)
-        SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
         repos.persons.save(sotaos.domain.identity.Person(actor.id, emptyList(), now))
         repos.cores.save(sotaos.domain.collective.Core(CoreId("core"), "Core", now, LifecycleState.ACTIVE))

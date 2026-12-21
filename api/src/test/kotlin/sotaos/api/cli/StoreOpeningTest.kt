@@ -10,7 +10,7 @@ import java.sql.DriverManager
 
 class StoreOpeningTest : FunSpec({
     for (kind in listOf("absent", "zero-length", "sqlite-header")) {
-        test("CLI creates and reopens baseline one from $kind database") {
+        test("CLI creates and reopens schema two from $kind database") {
             withDatabasePath { path ->
                 if (kind == "zero-length") Files.createFile(path)
                 if (kind == "sqlite-header") {
@@ -22,7 +22,7 @@ class StoreOpeningTest : FunSpec({
                         actual shouldBe path
                         store.database.schemaQueries.selectPersonById("absent").executeAsOneOrNull() shouldBe null
                     }
-                    version(path) shouldBe 1
+                    version(path) shouldBe 2
                 }
             }
         }
@@ -31,7 +31,7 @@ class StoreOpeningTest : FunSpec({
         withDatabasePath { path ->
             withStore(path) { _, _ -> }
             sql(path, "INSERT INTO person VALUES ('retained', '2026-11-26T00:00:00Z')")
-            sql(path, "PRAGMA user_version = 2")
+            sql(path, "PRAGMA user_version = 3")
             val before = Files.readAllBytes(path)
             var called = false
             shouldThrow<UnsupportedSchemaVersionException> { withStore(path) { _, _ -> called = true } }
@@ -44,12 +44,12 @@ class StoreOpeningTest : FunSpec({
             withStore(path) { _, _ -> }
             sql(path, "CREATE TRIGGER person AFTER INSERT ON person BEGIN SELECT 1; END")
             withStore(path) { _, _ -> }
-            version(path) shouldBe 1
+            version(path) shouldBe 2
         }
     }
     test("CLI refuses unknown versions even when the SQLite database has no tables") {
         withDatabasePath { path ->
-            for (marker in listOf(-1, 2)) {
+            for (marker in listOf(-1, 3)) {
                 sql(path, "PRAGMA user_version = $marker")
                 val before = Files.readAllBytes(path)
                 shouldThrow<UnsupportedSchemaVersionException> {

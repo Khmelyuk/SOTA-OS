@@ -9,7 +9,6 @@ import sotaos.domain.shared.PersonId
 import sotaos.domain.shared.SubjectRef
 import sotaos.persistence.SqlDelightRepositories
 import sotaos.persistence.SqlDelightStore
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.security.Ed25519EventSigner
 import java.nio.file.Files
 import java.time.Instant
@@ -26,7 +25,6 @@ class ActorSigningKeyPersistenceTest : FunSpec({
         val rotated = ActorSigningKeyRecord(actor, "key-2", Ed25519EventSigner.generate().publicKeyEncoded())
         try {
             JdbcSqliteDriver("jdbc:sqlite:$path").use { driver ->
-                SotaOsDatabase.Schema.create(driver)
                 SqlDelightStore(driver).use { store ->
                     SqlDelightRepositories(store.database).actorSigningKeys.save(record, enrolledAt)
                     SqlDelightRepositories(store.database).actorSigningKeys.save(rotated, rotatedAt)

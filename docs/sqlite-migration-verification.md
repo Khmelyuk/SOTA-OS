@@ -9,7 +9,7 @@ a missing file fails instead of silently turning the verifier into `NO-SOURCE`.
 Generation writes only to `persistence/build/schema-candidates/`, separately from
 the committed input. `verifyMigrations` and `verifyDefinitions` are explicitly enabled.
 
-SQLDelight uses the snapshot's filename to identify the source schema. A future
+SQLDelight uses the snapshot's filename to identify the source schema.
 `1.sqm` describes the transition from schema 1 to 2; current `.sq` declarations must
 describe the resulting schema. See the official
 [2.0.2 migration documentation](https://sqldelight.github.io/sqldelight/2.0.2/jvm_sqlite/migrations/)
@@ -41,7 +41,7 @@ Two `SqlDelightBaselineTest` cases bring the focused suite to 45 tests. They has
 the snapshot, compare its exact catalog with the pinned declaration subset, assert
 empty application tables and SQLite integrity/FKs, then initialize a disposable
 copy containing one synthetic Person. Three openings preserve that row and produce
-the full 91-object runtime catalog at version `1`. The committed snapshot is never
+the original 91-object runtime catalog plus the explicitly checked v2 delta. The committed snapshot is never
 opened by tests in place or updated by ordinary builds.
 
 Generated-schema verification does not cover the extra 41 guards, their behavioral
@@ -66,13 +66,13 @@ project's build outputs. It runs the actual verifier four times offline:
    fail and identify the foreign-key difference, guarding against weakened graph comparison.
 3. Adding a nullable `person.migration_probe` column to the temporary `.sq` schema
    without a migration must fail and identify the column.
-4. Adding the matching temporary `migrations/1.sqm` must pass.
+4. Adding the matching temporary `migrations/2.sqm` must pass.
 
 It rejects `NO-SOURCE`/`SKIPPED` results, keeps logs in its printed temporary directory
 and removes the temporary project even on failure. Original schema/snapshot bytes
 are checked at exit. The canary is an explicit build-tool acceptance command, not
-a production migration or a default runtime action. It requires review once the
-first real migration changes the baseline-one assumptions.
+a production migration or a default runtime action. It uses the next unused
+migration number, leaving the real v1 → v2 transition intact.
 
 ## Runtime dispatch and first production upgrade
 
@@ -90,11 +90,8 @@ a reader-blocked commit and abrupt child-JVM termination in DELETE and WAL modes
 These tests complement the 45 historical/canonical tests and real generated verifier
 canary; their synthetic schemas are not a production release migration.
 
-Production still accepts only legacy `0` and completed `1`. No `.sqm` or version
-`2` is enabled. The first real change must supply a numbered file, matching current
-declarations, explicit runtime/data registration for every source version, a current
-installer that also works on fresh creation, and target-specific assertions. Retain
-old snapshots and certify populated direct/intermediate paths for the actual change.
-Changed guards require explicit replacement; `CREATE IF NOT EXISTS` alone is insufficient.
-Do not enable SQLDelight's automatic driver schema initializer alongside the store's
-version ownership. Named release support and downgrade certification remain open.
+The local candidate adds a numbered v1 → v2 step for Decision Knowledge provenance.
+Released rc.2 still accepts only legacy 0 and completed 1. See
+[the bounded candidate contract](decision-knowledge-provenance.md) for the
+separate populated rc.2 and failure-injection rehearsals. An older executable
+must reject a v2 file; recovery uses a separate v1 backup, not a downgrade.

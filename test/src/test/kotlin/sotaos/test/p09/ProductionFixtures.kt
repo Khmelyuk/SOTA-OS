@@ -10,7 +10,6 @@ import sotaos.domain.relation.Authority
 import sotaos.domain.shared.*
 import sotaos.domain.sync.SyncRecord
 import sotaos.persistence.*
-import sotaos.persistence.db.SotaOsDatabase
 import sotaos.protocol.*
 import sotaos.security.*
 import java.nio.file.Files
@@ -46,7 +45,6 @@ internal class ProductionFixture : AutoCloseable {
         SubjectRef.Core(CoreId("governing-core")), LifecycleState.ACTIVE)
 
     init {
-        SotaOsDatabase.Schema.create(driver)
         store = SqlDelightStore(driver)
         repositories = SqlDelightRepositories(store.database)
         peers = SqlDelightPeerTrustRepository(store.database)

@@ -79,7 +79,7 @@ internal fun Connection.recoveryCatalog() = query(
 internal fun Connection.assertRecoveryIntegrity() {
     query("PRAGMA integrity_check") shouldBe listOf(listOf("ok"))
     query("PRAGMA foreign_key_check") shouldBe emptyList()
-    query("PRAGMA user_version") shouldBe listOf(listOf("1"))
+    query("PRAGMA user_version") shouldBe listOf(listOf("2"))
 }
 
 internal fun Path.recoveryDigest() = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(this))
